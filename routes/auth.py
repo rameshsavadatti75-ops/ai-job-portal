@@ -327,7 +327,6 @@ def register():
         if confirm_password and password != confirm_password:
             return render_template("register.html", error="Passwords do not match.")
 
-        # Strict server-side OTP verification
         verified_email = session.get("reg_verified_email")
         saved_email = session.get("reg_otp_email")
         saved_hash = session.get("reg_otp_hash")
@@ -361,11 +360,6 @@ def register():
                 (full_name, email, _hash_password(password), course_info, college_name, register_number)
             )
             conn.commit()
-            new_user_id = cursor.lastrowid
-            if not new_user_id:
-                cursor.execute("SELECT id FROM users WHERE LOWER(email) = ?", (email,))
-                row = cursor.fetchone()
-                new_user_id = row["id"] if row else None
         except sqlite3.IntegrityError:
             conn.rollback()
             return render_template("register.html", error="Email already registered. Please sign in.")
@@ -383,11 +377,8 @@ def register():
 
         _send_welcome_email(email, full_name, college_name=college_name, register_number=register_number)
 
-        session["user_id"] = new_user_id
-        session["full_name"] = full_name
-        session["avatar_url"] = ""
-        session["course_info"] = course_info
-        return redirect(url_for("dashboard"))
+        # Redirect to /login with registered_email so the login form auto-fills it
+        return redirect(url_for("auth.login", registered_email=email, registered=1))
 
     return render_template("register.html")
 
@@ -419,7 +410,13 @@ def login():
 
         return render_template("login.html", error="Invalid email or password.")
 
-    return render_template("login.html")
+    prefill_email = (request.args.get("registered_email") or "").strip().lower()
+    just_registered = request.args.get("registered") == "1"
+    info_msg = None
+    if prefill_email and just_registered:
+        info_msg = f"Account created for {prefill_email}. Enter your password below to sign in."
+
+    return render_template("login.html", info=info_msg, prefill_email=prefill_email)
 
 
 @auth_bp.route("/forgot-password", methods=["POST"])

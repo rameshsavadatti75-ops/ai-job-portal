@@ -869,7 +869,9 @@
                 {% endif %}
 
                 {% if info %}
-                    <div class="alert-info">{{ info }}</div>
+                    <div class="alert-info" id="loginInfoBanner">{{ info }}</div>
+                {% else %}
+                    <div class="alert-info" id="loginInfoBanner" style="display:none;"></div>
                 {% endif %}
 
                 <form method="POST" action="{{ url_for('auth.login') }}" id="loginForm">
@@ -877,7 +879,7 @@
                         <span class="icon-left">
                             <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg>
                         </span>
-                        <input type="email" id="loginEmail" name="email" placeholder="Email address or Username" required>
+                        <input type="email" id="loginEmail" name="email" value="{{ prefill_email or '' }}" placeholder="Email address or Username" required>
                     </div>
 
                     <div class="input-group">
@@ -1029,6 +1031,25 @@
     </div>
 
     <script>
+        (function applyRegisteredPrefill() {
+            const params = new URLSearchParams(window.location.search);
+            const emailParam = (params.get("registered_email") || "").trim();
+            const emailInput = document.getElementById("loginEmail");
+            const pwdInput = document.getElementById("loginPassword");
+            const banner = document.getElementById("loginInfoBanner");
+
+            if (emailParam && emailInput) {
+                emailInput.value = emailParam;
+                if (banner && !banner.textContent.trim()) {
+                    banner.textContent = `Account created for ${emailParam}. Enter your password below to sign in.`;
+                    banner.style.display = "block";
+                }
+                if (pwdInput) {
+                    setTimeout(() => pwdInput.focus(), 60);
+                }
+            }
+        })();
+
         function togglePwd(inputId, btn) {
             const field = document.getElementById(inputId);
             if (!field) return;
