@@ -443,6 +443,16 @@
             font-weight: 600;
         }
 
+        .otp-timer-badge {
+            color: #1d4ed8;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .otp-timer-badge.expired {
+            color: #dc2626;
+        }
+
         .otp-action-row {
             display: flex;
             gap: 8px;
@@ -485,6 +495,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 8px;
             margin-top: 7px;
             font-size: 11.5px;
         }
@@ -511,6 +522,7 @@
             font-weight: 600;
             cursor: pointer;
             text-decoration: underline;
+            white-space: nowrap;
         }
 
         .resend-btn:disabled {
@@ -664,17 +676,185 @@
             line-height: 1.35;
         }
 
+        /* DEVELOPER CREDIT & LINKS */
         .developer-credit {
             width: 100%;
             max-width: 455px;
+            margin: 0 auto;
             text-align: center;
-            font-size: 12px;
+            font-size: 12.5px;
             color: #475569;
-            padding-top: 6px;
+            padding: 10px 14px;
+            background: rgba(255, 255, 255, 0.78);
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
         }
 
         .developer-credit strong {
             color: #0f172a;
+            font-weight: 700;
+        }
+
+        .developer-links {
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .developer-link-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            font-family: inherit;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s, transform 0.15s;
+        }
+
+        .developer-link-pill.email-link {
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #dbeafe;
+        }
+
+        .developer-link-pill.email-link:hover {
+            background: #dbeafe;
+            transform: translateY(-1px);
+        }
+
+        .developer-link-pill.linkedin-link {
+            background: #e0f2fe;
+            color: #0a66c2;
+            border: 1px solid #bae6fd;
+        }
+
+        .developer-link-pill.linkedin-link:hover {
+            background: #bae6fd;
+            transform: translateY(-1px);
+        }
+
+        .developer-link-pill svg {
+            width: 13px;
+            height: 13px;
+            flex-shrink: 0;
+        }
+
+        /* CONTACT MODAL */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(3px);
+            z-index: 999;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-backdrop.show {
+            display: flex;
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 400px;
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 24px 50px rgba(15, 23, 42, 0.25);
+            border: 1px solid #e2e8f0;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .modal-header h3 {
+            font-size: 18px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .modal-close {
+            background: #f1f5f9;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            font-size: 18px;
+            line-height: 1;
+            color: #334155;
+            cursor: pointer;
+        }
+
+        .modal-desc {
+            font-size: 13px;
+            color: #475569;
+            line-height: 1.5;
+            margin-bottom: 16px;
+        }
+
+        .modal-box label {
+            display: block;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 6px;
+        }
+
+        .modal-box input {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            font-size: 13.5px;
+            margin-bottom: 14px;
+            outline: none;
+        }
+
+        .modal-box input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .btn-secondary {
+            padding: 10px 14px;
+            border-radius: 9px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #334155;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-primary-sm {
+            padding: 10px 16px;
+            border-radius: 9px;
+            border: none;
+            background: linear-gradient(135deg, #1d63dc 0%, #0d47b8 100%);
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
         }
 
         @media (max-width: 980px) {
@@ -833,14 +1013,14 @@
                     <div class="otp-panel" id="otpPanel">
                         <div class="otp-header">
                             <span>Enter 6-Digit Email OTP</span>
-                            <span style="color:#64748b;font-weight:500;">Valid 10 mins</span>
+                            <span class="otp-timer-badge" id="otpCountdown">Expires in 10:00</span>
                         </div>
                         <div class="otp-action-row">
                             <input type="text" id="regOtpInput" name="otp" maxlength="6" inputmode="numeric" pattern="[0-9]{6}" placeholder="••••••">
                             <button type="button" id="confirmOtpBtn" class="btn-confirm-otp" onclick="verifyOtpRequest()">Confirm OTP</button>
                         </div>
                         <div class="otp-footer">
-                            <span class="otp-status-msg" id="otpStatusMsg">Check your inbox for the 6-digit code.</span>
+                            <span class="otp-status-msg" id="otpStatusMsg">Enter the 6-digit code sent to your email.</span>
                             <button type="button" class="resend-btn" id="resendOtpBtn" onclick="sendOtpRequest()" disabled>Resend OTP</button>
                         </div>
                     </div>
@@ -915,7 +1095,53 @@
             </div>
 
             <div class="developer-credit">
-                Crafted &amp; Developed by <strong>Ramesh Savadatti</strong>
+                <div>Crafted &amp; Developed by <strong>Ramesh Savadatti</strong></div>
+                <div class="developer-links">
+                    <button type="button" onclick="openContactModal()" class="developer-link-pill email-link" title="Contact Ramesh Savadatti">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="4" width="20" height="16" rx="2"/>
+                            <path d="m22 6-10 7L2 6"/>
+                        </svg>
+                        <span>Contact Him</span>
+                    </button>
+                    <a href="https://www.linkedin.com/in/rameshsavadatti" target="_blank" rel="noopener noreferrer" class="developer-link-pill linkedin-link" title="Follow Ramesh Savadatti on LinkedIn">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M19 3A2 2 0 0 1 21 5v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/>
+                        </svg>
+                        <span>Follow on LinkedIn</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SMART DEVELOPER CONTACT MODAL -->
+    <div class="modal-backdrop" id="contactModal" onclick="closeOnBackdrop(event, 'contactModal')">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>Connect with Ramesh Savadatti</h3>
+                <button type="button" class="modal-close" onclick="closeModal('contactModal')">&times;</button>
+            </div>
+            <p class="modal-desc">
+                Creator &amp; Developer of <strong>Alva's College Student Career Portal</strong>. Reach out directly via Gmail or LinkedIn.
+            </p>
+
+            <label for="devEmailValue">Developer Email</label>
+            <div style="display:flex; gap:8px; margin-bottom:14px;">
+                <input type="text" id="devEmailValue" value="rameshsavadatti75@gmail.com" readonly style="margin-bottom:0; background:#f8fafc; color:#0f172a; font-weight:600;">
+                <button type="button" id="copyDevEmailBtn" class="btn-secondary" onclick="copyDevEmail()" style="white-space:nowrap;">Copy</button>
+            </div>
+
+            <label for="devMessageInput">Quick Subject / Note (Optional)</label>
+            <input type="text" id="devMessageInput" placeholder="e.g. Placement portal feedback or collaboration">
+
+            <div class="modal-actions" style="justify-content:space-between; flex-wrap:wrap; gap:8px;">
+                <a href="https://www.linkedin.com/in/rameshsavadatti" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="text-decoration:none; display:inline-flex; align-items:center;">
+                    LinkedIn Profile ↗
+                </a>
+                <button type="button" class="btn-primary-sm" onclick="openGmailComposer()">
+                    Open Gmail Compose ↗
+                </button>
             </div>
         </div>
     </div>
@@ -923,6 +1149,7 @@
     <script>
         let emailIsVerified = false;
         let cooldownTimer = null;
+        let expiryTimer = null;
 
         function togglePwd(inputId, btn) {
             const field = document.getElementById(inputId);
@@ -934,6 +1161,45 @@
                 field.type = "password";
                 btn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
             }
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.add("show");
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.remove("show");
+        }
+
+        function closeOnBackdrop(event, id) {
+            if (event.target.id === id) {
+                closeModal(id);
+            }
+        }
+
+        function openContactModal() {
+            openModal("contactModal");
+        }
+
+        function copyDevEmail() {
+            const input = document.getElementById("devEmailValue");
+            if (!input) return;
+            navigator.clipboard?.writeText(input.value);
+            const btn = document.getElementById("copyDevEmailBtn");
+            if (btn) {
+                btn.textContent = "Copied ✓";
+                setTimeout(() => { btn.textContent = "Copy"; }, 1800);
+            }
+        }
+
+        function openGmailComposer() {
+            const note = (document.getElementById("devMessageInput")?.value || "").trim();
+            const subject = encodeURIComponent("Alva's College Career Portal Inquiry");
+            const body = note ? encodeURIComponent(`Hi Ramesh,\n\n${note}`) : "";
+            const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=rameshsavadatti75@gmail.com&su=${subject}&body=${body}`;
+            window.open(gmailUrl, "_blank", "noopener,noreferrer");
         }
 
         function handleEmailInput() {
@@ -950,6 +1216,41 @@
             } else {
                 hint.innerHTML = '<span class="domain-badge personal">Personal Email Accepted</span>';
             }
+        }
+
+        function startOtpExpiryCountdown(totalSeconds) {
+            const timerEl = document.getElementById("otpCountdown");
+            const statusMsg = document.getElementById("otpStatusMsg");
+            const confirmBtn = document.getElementById("confirmOtpBtn");
+            let remaining = totalSeconds;
+
+            clearInterval(expiryTimer);
+            timerEl.classList.remove("expired");
+
+            function renderTime() {
+                const mins = Math.floor(remaining / 60);
+                const secs = remaining % 60;
+                timerEl.textContent = `Expires in ${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+            }
+
+            renderTime();
+            expiryTimer = setInterval(() => {
+                if (emailIsVerified) {
+                    clearInterval(expiryTimer);
+                    return;
+                }
+                remaining -= 1;
+                if (remaining <= 0) {
+                    clearInterval(expiryTimer);
+                    timerEl.textContent = "OTP Expired";
+                    timerEl.classList.add("expired");
+                    confirmBtn.disabled = true;
+                    statusMsg.textContent = "OTP expired. Click Resend OTP to get a new code.";
+                    statusMsg.className = "otp-status-msg error";
+                } else {
+                    renderTime();
+                }
+            }, 1000);
         }
 
         function startResendCooldown(seconds) {
@@ -975,6 +1276,7 @@
             const emailInput = document.getElementById("regEmail");
             const nameInput = document.getElementById("regFullName");
             const sendBtn = document.getElementById("sendOtpBtn");
+            const confirmBtn = document.getElementById("confirmOtpBtn");
             const otpPanel = document.getElementById("otpPanel");
             const statusMsg = document.getElementById("otpStatusMsg");
 
@@ -1009,10 +1311,12 @@
                 }
 
                 otpPanel.classList.add("show");
-                statusMsg.textContent = data.message;
+                confirmBtn.disabled = false;
+                statusMsg.textContent = `6-digit OTP sent to ${email}. Please check your inbox.`;
                 statusMsg.className = "otp-status-msg";
                 sendBtn.textContent = "OTP Sent";
                 startResendCooldown(30);
+                startOtpExpiryCountdown(600);
                 document.getElementById("regOtpInput").focus();
             } catch (err) {
                 sendBtn.disabled = false;
@@ -1054,6 +1358,8 @@
 
                 emailIsVerified = true;
                 clearInterval(cooldownTimer);
+                clearInterval(expiryTimer);
+                document.getElementById("otpCountdown").textContent = "Verified";
                 document.getElementById("regEmail").readOnly = true;
                 document.getElementById("regOtpInput").readOnly = true;
                 confirmBtn.textContent = "Verified ✓";
