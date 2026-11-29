@@ -2,8 +2,137 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ page_title }} - Alva's College Career Portal</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .resource-tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+        .res-tab-btn {
+            padding: 8px 15px;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #334155;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.16s ease;
+        }
+        .res-tab-btn:hover,
+        .res-tab-btn.active {
+            background: #1d63dc;
+            color: #ffffff;
+            border-color: #1d63dc;
+        }
+        .resource-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 20px;
+        }
+        .resource-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 20px 22px;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 14px;
+            transition: transform 0.16s ease, box-shadow 0.16s ease;
+        }
+        .resource-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 26px rgba(15, 23, 42, 0.08);
+        }
+        .res-tag {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+            margin-bottom: 8px;
+        }
+        .res-points {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            font-size: 12.5px;
+            color: #334155;
+            margin-top: 10px;
+            line-height: 1.45;
+        }
+        .roadmap-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+        }
+        .roadmap-step {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 14px;
+        }
+        .roadmap-step strong {
+            display: block;
+            font-size: 13px;
+            color: #0f172a;
+            margin-bottom: 5px;
+        }
+        .roadmap-step p {
+            font-size: 12px;
+            color: #475569;
+            line-height: 1.45;
+        }
+        .faq-item {
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            overflow: hidden;
+            background: #ffffff;
+        }
+        .faq-question {
+            width: 100%;
+            text-align: left;
+            padding: 13px 16px;
+            background: #f8fafc;
+            border: none;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #0f172a;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .faq-answer {
+            display: none;
+            padding: 12px 16px;
+            font-size: 13px;
+            color: #334155;
+            line-height: 1.55;
+            border-top: 1px solid #e2e8f0;
+        }
+        .faq-item.open .faq-answer {
+            display: block;
+        }
+        @media (max-width: 1024px) {
+            .resource-grid,
+            .roadmap-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 </head>
 <body>
     <div class="sidebar">
@@ -18,11 +147,10 @@
             <li class="menu-category">Job Opportunities</li>
             <li><a href="{{ url_for('jobs.find_jobs') }}">💼 Find Jobs</a></li>
             <li><a href="{{ url_for('jobs.recommended_jobs') }}">✨ Recommended Jobs</a></li>
-            <li><a href="{{ url_for('jobs.applied_jobs') }}">🚀 Applied Jobs</a></li>
             <li><a href="{{ url_for('jobs.saved_jobs') }}">❤️ Saved Jobs</a></li>
 
             <li class="menu-category">Resume Management</li>
-            <li><a href="{{ url_for('dashboard') }}">📄 My Resume</a></li>
+            <li><a href="{{ url_for('profile.view_profile') }}">📄 My Resume</a></li>
             <li><a href="{{ url_for('resume.upload_resume') }}">📁 Upload / Update</a></li>
 
             <li class="menu-category">Profile & Settings</li>
@@ -32,24 +160,29 @@
             <li class="{% if page_type == 'help' %}active{% endif %}"><a href="{{ url_for('profile.help_support') }}">❓ Help & Support</a></li>
             <li><a href="{{ url_for('auth.logout') }}">🚪 Logout</a></li>
         </ul>
+        <div class="sidebar-footer-card">
+            <p style="font-weight: 700; margin-bottom: 3px;">🎓 Your Career Our Support</p>
+            <p style="font-size: 11px; color: #dbeafe; margin-bottom: 10px;">Alva's EEC Placement Hub</p>
+            <a href="{{ url_for('jobs.recommended_jobs') }}" class="btn btn-primary" style="width: 100%; justify-content: center; font-size: 11.5px; padding: 8px; background: #ffffff; color: #0d3b8e;">Matched Jobs &rarr;</a>
+        </div>
     </div>
 
     <div class="main-wrapper">
         <div class="topbar">
             <div class="topbar-college">
                 <div class="college-titles">
-                    <h2>Alva's College, Moodubidire</h2>
-                    <span>Student Career & Placement Support</span>
+                    <h2>🏛️ Alva's College, Moodubidire</h2>
+                    <span>Student Career &amp; Placement Support</span>
                 </div>
             </div>
             <form class="search-bar" method="GET" action="{{ url_for('jobs.find_jobs') }}">
-                <input type="text" name="q" placeholder="Search jobs, companies, skills...">
+                <input type="text" name="q" placeholder="🔍 Search jobs, companies, skills...">
             </form>
             <div class="user-profile-badge">
-                <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80" alt="User">
+                <img src="{{ avatar_url if avatar_url else 'https://ui-avatars.com/api/?name=' + (full_name | urlencode) + '&background=1d63dc&color=fff&size=128' }}" alt="{{ full_name }}">
                 <div class="user-info">
                     <span>{{ full_name }}</span>
-                    <small>BCA - 6th Semester Student</small>
+                    <small>{{ course_info or "Alva's College Student" }}</small>
                 </div>
             </div>
         </div>
@@ -57,82 +190,206 @@
         <div class="content-area">
             <div class="hero-banner">
                 <div>
-                    <h1>{{ page_title }}</h1>
-                    <p>Alva's College Employability & Placement Support Portal.</p>
+                    <h1>{% if page_type == 'resources' %}📖{% elif page_type == 'help' %}❓{% else %}🏛️{% endif %} {{ page_title }}</h1>
+                    <p>
+                        {% if page_type == 'resources' %}
+                            Structured placement preparation, ATS resume standards, technical interview roadmaps, and Alva's EEC support for upcoming campus drives.
+                        {% elif page_type == 'help' %}
+                            Get instant answers on resume parsing, skill matching, account settings, and Alva's Employability Enhancement Center (EEC) support.
+                        {% else %}
+                            Alva's College Employability &amp; Placement Support Portal.
+                        {% endif %}
+                    </p>
+                    <div class="hero-actions">
+                        <a href="{{ url_for('resume.upload_resume') }}" class="btn btn-primary" style="background: #ffffff; color: #061a44;">📁 Upload / Update Resume</a>
+                        <a href="{{ url_for('jobs.find_jobs') }}" class="btn btn-outline">💼 Explore Live Jobs</a>
+                    </div>
                 </div>
             </div>
 
-            {% if page_type == 'profile' %}
+            {% if page_type == 'resources' %}
+                <div class="resource-tabs">
+                    <button type="button" class="res-tab-btn active" onclick="filterResourceCards('all', this)">🌟 All Tracks</button>
+                    <button type="button" class="res-tab-btn" onclick="filterResourceCards('resume', this)">📄 Resume &amp; ATS</button>
+                    <button type="button" class="res-tab-btn" onclick="filterResourceCards('technical', this)">💻 Technical Prep</button>
+                    <button type="button" class="res-tab-btn" onclick="filterResourceCards('aptitude', this)">🧠 Aptitude &amp; Coding</button>
+                    <button type="button" class="res-tab-btn" onclick="filterResourceCards('interview', this)">🎤 Interview &amp; EEC</button>
+                </div>
+
+                <div class="resource-grid" id="resourceGrid">
+                    <div class="resource-card" data-category="resume">
+                        <div>
+                            <span class="res-tag">📄 RESUME &amp; ATS OPTIMIZATION</span>
+                            <h3 style="font-size: 16px; color: #0f172a; font-weight: 800;">ATS-Friendly Resume Blueprint</h3>
+                            <p style="font-size: 13px; color: #475569; margin-top: 4px;">Ensure automated parsers and campus recruiters read your profile cleanly.</p>
+                            <ul class="res-points">
+                                <li>✅ Use single-column <strong>.PDF</strong> or <strong>.DOCX</strong> with selectable text (no scanned image resumes).</li>
+                                <li>✅ Highlight 2–3 real projects with tech stack, architecture, and measurable results.</li>
+                                <li>✅ Include explicit skill keywords (Python, SQL, HTML, CSS, JavaScript, Git, REST APIs).</li>
+                            </ul>
+                        </div>
+                        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                            <a href="{{ url_for('resume.upload_resume') }}" class="btn btn-primary">📁 Test &amp; Parse Resume &rarr;</a>
+                            <a href="{{ url_for('profile.view_profile') }}" class="btn" style="background:#f1f5f9; color:#0f172a;">Check Readiness</a>
+                        </div>
+                    </div>
+
+                    <div class="resource-card" data-category="technical">
+                        <div>
+                            <span class="res-tag">💻 TECHNICAL INTERVIEW STACK</span>
+                            <h3 style="font-size: 16px; color: #0f172a; font-weight: 800;">Core CS &amp; Full-Stack Revision</h3>
+                            <p style="font-size: 13px; color: #475569; margin-top: 4px;">Key technical topics tested in entry-level software &amp; web developer drives.</p>
+                            <ul class="res-points">
+                                <li>✅ <strong>DBMS &amp; SQL:</strong> Normalization, primary/foreign keys, JOINs, GROUP BY, and indexing.</li>
+                                <li>✅ <strong>Programming &amp; OOP:</strong> Classes, inheritance, polymorphism, exception handling, and data structures.</li>
+                                <li>✅ <strong>Web &amp; APIs:</strong> HTTP methods, REST JSON endpoints, authentication sessions, and Git workflows.</li>
+                            </ul>
+                        </div>
+                        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                            <a href="{{ url_for('jobs.recommended_jobs') }}" class="btn btn-primary">✨ View Skill-Matched Roles &rarr;</a>
+                        </div>
+                    </div>
+
+                    <div class="resource-card" data-category="aptitude">
+                        <div>
+                            <span class="res-tag">🧠 APTITUDE &amp; CODING ROUNDS</span>
+                            <h3 style="font-size: 16px; color: #0f172a; font-weight: 800;">Campus Screening Test Playbook</h3>
+                            <p style="font-size: 13px; color: #475569; margin-top: 4px;">Clear Round-1 online assessments for IT services and product companies.</p>
+                            <ul class="res-points">
+                                <li>✅ <strong>Quantitative &amp; Logic:</strong> Percentages, ratios, time-speed-distance, probability, and seating puzzles.</li>
+                                <li>✅ <strong>Coding Fundamentals:</strong> Arrays, strings, hash maps, sorting, and basic SQL query writing.</li>
+                                <li>✅ <strong>Speed Practice:</strong> Solve 20 timed aptitude + 2 coding problems daily before placement drives.</li>
+                            </ul>
+                        </div>
+                        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                            <a href="{{ url_for('jobs.find_jobs', job_type='Internship') }}" class="btn btn-primary">🚀 Browse Internships &rarr;</a>
+                        </div>
+                    </div>
+
+                    <div class="resource-card" data-category="interview">
+                        <div>
+                            <span class="res-tag">🎤 HR &amp; ALVA'S EEC SUPPORT</span>
+                            <h3 style="font-size: 16px; color: #0f172a; font-weight: 800;">Employability Enhancement Center (EEC)</h3>
+                            <p style="font-size: 13px; color: #475569; margin-top: 4px;">Institutional placement mentorship at Alva's College, Moodubidire.</p>
+                            <ul class="res-points">
+                                <li>✅ <strong>Project Defense:</strong> Explain problem statement, database schema, challenges solved, and live demo.</li>
+                                <li>✅ <strong>STAR Framework:</strong> Structure behavioral answers around Situation, Task, Action, and Result.</li>
+                                <li>✅ <strong>Mock Drives:</strong> Coordinate with EEC faculty coordinators for resume reviews and mock interviews.</li>
+                            </ul>
+                        </div>
+                        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                            <a href="{{ url_for('profile.help_support') }}" class="btn btn-primary">❓ Placement Help &amp; EEC &rarr;</a>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="card">
                     <div class="card-header">
-                        <h3>Student Account Details</h3>
-                        <a href="{{ url_for('profile.settings') }}" class="btn btn-primary" style="font-size: 12px; padding: 6px 12px;">Edit Profile</a>
+                        <h3>🗺️ 4-Step Campus Placement Readiness Roadmap</h3>
+                        <span class="match-badge">Alva's Career Track</span>
                     </div>
-                    <p style="font-size: 14px; margin-bottom: 8px;"><strong>Full Name:</strong> {{ user['full_name'] if user else full_name }}</p>
-                    <p style="font-size: 14px; margin-bottom: 8px;"><strong>Email:</strong> {{ user['email'] if user else '' }}</p>
-                    <p style="font-size: 14px; margin-bottom: 14px;"><strong>Department:</strong> Bachelor of Computer Applications (BCA) — Alva's College, Moodubidire</p>
-                    <h4 style="font-size: 14px; margin-bottom: 8px;">Extracted Resume Skills</h4>
-                    {% if skills %}
-                        {% for s in skills %}
-                            <span class="skill-badge">{{ s }}</span>
-                        {% endfor %}
-                    {% else %}
-                        <p style="font-size: 13px; color: #64748b;">No skills extracted yet. <a href="{{ url_for('resume.upload_resume') }}">Upload your resume</a>.</p>
-                    {% endif %}
-                </div>
-
-            {% elif page_type == 'resources' %}
-                <div class="card">
-                    <div class="card-header"><h3>Placement & Interview Preparation</h3></div>
-                    <div class="job-item">
-                        <div class="job-details">
-                            <h4>ATS-Friendly Resume Checklist</h4>
-                            <p>Keep formatting clean in PDF/DOCX, highlight technical projects, and include measurable outcomes.</p>
+                    <div class="roadmap-grid">
+                        <div class="roadmap-step">
+                            <strong>1. Complete Profile</strong>
+                            <p>Set your exact course, semester, target role, and GitHub/LinkedIn links under Student Profile.</p>
                         </div>
-                        <a href="{{ url_for('resume.upload_resume') }}" class="btn btn-primary" style="font-size: 12px;">Test Resume</a>
-                    </div>
-                    <div class="job-item">
-                        <div class="job-details">
-                            <h4>Technical Interview Prep (Python, SQL, Web Stack)</h4>
-                            <p>Review data structures, SQL joins/indexing, REST APIs, and core OOP concepts before campus drives.</p>
+                        <div class="roadmap-step">
+                            <strong>2. Parse Latest Resume</strong>
+                            <p>Upload a clean PDF/DOCX resume so your technical skills are indexed for live matching.</p>
                         </div>
-                        <a href="{{ url_for('jobs.recommended_jobs') }}" class="btn btn-primary" style="font-size: 12px;">Match Roles</a>
-                    </div>
-                    <div class="job-item">
-                        <div class="job-details">
-                            <h4>Alva's Employability Enhancement Center (EEC)</h4>
-                            <p>Connect with placement coordinators for mock interviews, aptitude tests, and company drive schedules.</p>
+                        <div class="roadmap-step">
+                            <strong>3. Close Skill Gaps</strong>
+                            <p>Check missing skills on 60%+ matched roles and strengthen them with small hands-on projects.</p>
                         </div>
-                        <a href="{{ url_for('profile.help_support') }}" class="btn btn-primary" style="font-size: 12px;">Contact EEC</a>
+                        <div class="roadmap-step">
+                            <strong>4. Target &amp; Apply Early</strong>
+                            <p>Save high-fit roles in Karnataka &amp; India, prepare with Prep &amp; Note, and apply via official links.</p>
+                        </div>
                     </div>
-                </div>
-
-            {% elif page_type == 'settings' %}
-                <div class="card" style="max-width: 540px;">
-                    <div class="card-header"><h3>Account Settings</h3></div>
-                    {% if message %}
-                        <div style="background: #dcfce7; color: #166534; padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 14px;">{{ message }}</div>
-                    {% endif %}
-                    <form method="POST" action="{{ url_for('profile.settings') }}">
-                        <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Display Name</label>
-                        <input type="text" name="full_name" value="{{ user['full_name'] if user else full_name }}" required style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; margin-bottom: 14px;">
-
-                        <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">New Password (leave blank to keep current)</label>
-                        <input type="password" name="new_password" placeholder="Enter new password" style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; margin-bottom: 16px;">
-
-                        <button type="submit" class="btn btn-primary">Save Changes</button>
-                    </form>
                 </div>
 
             {% elif page_type == 'help' %}
-                <div class="card">
-                    <div class="card-header"><h3>Help & Placement Support</h3></div>
-                    <p style="font-size: 14px; margin-bottom: 10px;"><strong>Placement Office:</strong> Employability Enhancement Center (EEC), Alva's College, Moodubidire</p>
-                    <p style="font-size: 14px; margin-bottom: 10px;"><strong>Resume Upload Issues:</strong> Ensure your file is in <code>.pdf</code> or <code>.docx</code> format (under 16 MB) with selectable text.</p>
-                    <p style="font-size: 14px;"><strong>Job Matching:</strong> Match scores update automatically whenever you upload a revised resume.</p>
+                <div style="display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; align-items: start;">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>💡 Frequently Asked Questions</h3>
+                        </div>
+
+                        <div class="faq-item open">
+                            <button type="button" class="faq-question" onclick="this.parentElement.classList.toggle('open')">
+                                <span>Why did my resume extract fewer skills than expected?</span>
+                                <span>+</span>
+                            </button>
+                            <div class="faq-answer">
+                                Make sure your file is a text-based <strong>.PDF</strong> or <strong>.DOCX</strong> (not a scanned image) and list explicit skill names like <code>Python</code>, <code>SQL</code>, <code>HTML</code>, <code>CSS</code>, <code>JavaScript</code>, or <code>Git</code> in a dedicated Skills section.
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <button type="button" class="faq-question" onclick="this.parentElement.classList.toggle('open')">
+                                <span>How are job match percentages calculated?</span>
+                                <span>+</span>
+                            </button>
+                            <div class="faq-answer">
+                                The matching engine compares your latest parsed resume skills against each job's required skill set and highlights both matched strengths and missing skills to build.
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <button type="button" class="faq-question" onclick="this.parentElement.classList.toggle('open')">
+                                <span>How do I apply to jobs listed on Find Jobs?</span>
+                                <span>+</span>
+                            </button>
+                            <div class="faq-answer">
+                                Click <strong>Apply Link ↗</strong> on any role to open the official recruiter or career portal page directly in a new tab, and use <strong>Save</strong> to bookmark roles for later.
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <button type="button" class="faq-question" onclick="this.parentElement.classList.toggle('open')">
+                                <span>How do I update my course, semester, or password?</span>
+                                <span>+</span>
+                            </button>
+                            <div class="faq-answer">
+                                Open <strong>Profile</strong> or <strong>Settings</strong> in the left sidebar to update your display name, course &amp; semester, portfolio links, or portal password anytime.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>🏛️ Campus Placement Office</h3>
+                        </div>
+                        <p style="font-size: 13.5px; color: #0f172a; margin-bottom: 10px;">
+                            <strong>Employability Enhancement Center (EEC)</strong><br>
+                            <span style="color: #475569;">Alva's College (Autonomous), Moodubidire, Karnataka</span>
+                        </p>
+                        <p style="font-size: 12.5px; color: #475569; line-height: 1.55; margin-bottom: 16px;">
+                            For campus drive eligibility, mock interview schedules, or resume verification, reach out to your department placement coordinator or visit the EEC office on campus.
+                        </p>
+                        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                            <a href="{{ url_for('profile.career_resources') }}" class="btn btn-primary">📖 Career Resources &rarr;</a>
+                            <a href="{{ url_for('dashboard') }}" class="btn" style="background:#f1f5f9; color:#0f172a;">📊 Dashboard</a>
+                        </div>
+                    </div>
                 </div>
             {% endif %}
         </div>
     </div>
+
+    <script>
+        function filterResourceCards(category, btnEl) {
+            document.querySelectorAll(".res-tab-btn").forEach(b => b.classList.remove("active"));
+            if (btnEl) btnEl.classList.add("active");
+
+            document.querySelectorAll("#resourceGrid .resource-card").forEach(card => {
+                if (category === "all" || card.dataset.category === category) {
+                    card.style.display = "flex";
+                } else {
+                    card.style.display = "none";
+                }
+            });
+        }
+    </script>
 </body>
 </html>
