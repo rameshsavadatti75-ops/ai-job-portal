@@ -26,12 +26,12 @@ def _load_latest_user_skills(user_id):
     return [s.strip() for s in str(row["parsed_skills"]).split(",") if s.strip()]
 
 
-def _get_user_action_keys(user_id):
+def _get_user_saved_keys(user_id):
     conn = get_db_connection()
     cursor = conn.cursor()
     try:
         cursor.execute(
-            "SELECT job_key, action_type FROM job_actions WHERE user_id = ?",
+            "SELECT job_key FROM job_actions WHERE user_id = ? AND action_type = 'saved'",
             (user_id,)
         )
         rows = cursor.fetchall()
@@ -39,9 +39,7 @@ def _get_user_action_keys(user_id):
         cursor.close()
         conn.close()
 
-    applied = {r["job_key"] for r in rows if r["action_type"] == "applied"}
-    saved = {r["job_key"] for r in rows if r["action_type"] == "saved"}
-    return applied, saved
+    return {r["job_key"] for r in rows}
 
 
 def _sort_karnataka_first(jobs):
@@ -54,7 +52,7 @@ def _sort_karnataka_first(jobs):
     )
 
 
-def _attach_flags(jobs, applied_keys, saved_keys):
+def _attach_flags(jobs, saved_keys):
     out = []
     for job in jobs:
         item = dict(job)
@@ -67,7 +65,6 @@ def _attach_flags(jobs, applied_keys, saved_keys):
             item["badge_fg"] = fg
         key = f"{str(item.get('title', '')).strip().lower()}|{str(item.get('company', '')).strip().lower()}"
         item["job_key"] = key
-        item["is_applied"] = key in applied_keys
         item["is_saved"] = key in saved_keys
         out.append(item)
     return out
@@ -111,14 +108,14 @@ def find_jobs():
     ranked = calculate_job_matches(skills, fetch_jobs(query=query, location=location))
     prioritized = _sort_karnataka_first(ranked)
     filtered = _apply_ui_filters(prioritized, region=region, job_type=job_type, min_match=min_match)
-    applied_keys, saved_keys = _get_user_action_keys(user_id)
+    saved_keys = _get_user_saved_keys(user_id)
 
     return render_template(
         "jobs.html",
         full_name=session.get("full_name", "Student"),
         avatar_url=session.get("avatar_url", ""),
         course_info=session.get("course_info", DEFAULT_COURSE_INFO),
-        jobs=_attach_flags(filtered, applied_keys, saved_keys),
+        jobs=_attach_flags(filtered, saved_keys),
         user_skills=skills,
         query=query,
         location=location,
@@ -139,14 +136,14 @@ def recommended_jobs():
     all_ranked = calculate_job_matches(skills, fetch_jobs())
     strong = [j for j in all_ranked if j["match_score"] >= 40]
     ranked = _sort_karnataka_first(strong if strong else all_ranked)
-    applied_keys, saved_keys = _get_user_action_keys(user_id)
+    saved_keys = _get_user_saved_keys(user_id)
 
     return render_template(
         "jobs.html",
         full_name=session.get("full_name", "Student"),
         avatar_url=session.get("avatar_url", ""),
         course_info=session.get("course_info", DEFAULT_COURSE_INFO),
-        jobs=_attach_flags(ranked, applied_keys, saved_keys),
+        jobs=_attach_flags(ranked, saved_keys),
         user_skills=skills,
         query="",
         location="",
@@ -161,62 +158,7 @@ def recommended_jobs():
 def applied_jobs():
     if "user_id" not in session:
         return redirect(url_for("auth.login"))
-
-    user_id = session["user_id"]
-    skills = _load_latest_user_skills(user_id)
-    applied_keys, saved_keys = _get_user_action_keys(user_id)
-
-    conn = get_db_connection()
-    cursor = conn.cursor()
-    try:
-        cursor.execute(
-            "SELECT * FROM job_actions WHERE user_id = ? AND action_type = 'applied' ORDER BY created_at DESC, id DESC",
-            (user_id,)
-        )
-        rows = cursor.fetchall()
-    finally:
-        cursor.close()
-        conn.close()
-
-    jobs = []
-    for r in rows:
-        loc_val = r.get("location") or "India"
-        rc, rt, rl, bg, fg = classify_region(loc_val)
-        jobs.append({
-            "job_key": r["job_key"],
-            "title": r["title"],
-            "company": r["company"],
-            "location": loc_val,
-            "region_code": rc,
-            "region_tier": rt,
-            "region_label": rl,
-            "badge_bg": bg,
-            "badge_fg": fg,
-            "job_type": r.get("job_type") or "Full Time",
-            "package_lpa": "",
-            "skills": [s.strip() for s in str(r.get("skills") or "").split(",") if s.strip()],
-            "apply_url": r.get("apply_url") or "#",
-            "match_score": r.get("match_score") or 0,
-            "missing_skills": [],
-            "source": "Tracked Application",
-            "is_applied": True,
-            "is_saved": r["job_key"] in saved_keys
-        })
-
-    return render_template(
-        "jobs.html",
-        full_name=session.get("full_name", "Student"),
-        avatar_url=session.get("avatar_url", ""),
-        course_info=session.get("course_info", DEFAULT_COURSE_INFO),
-        jobs=jobs,
-        user_skills=skills,
-        query="",
-        location="",
-        region="all",
-        job_type="all",
-        min_match="0",
-        page_title="Applied Jobs"
-    )
+    return redirect(url_for("jobs.find_jobs"))
 
 
 @jobs_bp.route("/saved-jobs")
@@ -226,7 +168,6 @@ def saved_jobs():
 
     user_id = session["user_id"]
     skills = _load_latest_user_skills(user_id)
-    applied_keys, saved_keys = _get_user_action_keys(user_id)
 
     conn = get_db_connection()
     cursor = conn.cursor()
@@ -261,7 +202,6 @@ def saved_jobs():
             "match_score": r.get("match_score") or 0,
             "missing_skills": [],
             "source": "Saved Role",
-            "is_applied": r["job_key"] in applied_keys,
             "is_saved": True
         })
 
@@ -356,13 +296,13 @@ def delete_job(job_id):
     return redirect(url_for("jobs.post_job"))
 
 
-def _insert_action_if_missing(conn, cursor, params):
+def _insert_saved_if_missing(conn, cursor, params):
     if conn.is_pg:
         cursor.execute(
             """
             INSERT INTO job_actions
             (user_id, job_key, title, company, location, job_type, skills, apply_url, match_score, action_type)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'saved')
             ON CONFLICT (user_id, job_key, action_type) DO NOTHING
             """,
             params
@@ -372,7 +312,7 @@ def _insert_action_if_missing(conn, cursor, params):
             """
             INSERT OR IGNORE INTO job_actions
             (user_id, job_key, title, company, location, job_type, skills, apply_url, match_score, action_type)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'saved')
             """,
             params
         )
@@ -404,11 +344,11 @@ def record_job_action():
                     "DELETE FROM job_actions WHERE user_id = ? AND job_key = ? AND action_type = 'saved'",
                     (user_id, job_key)
                 )
-            elif action_type in {"applied", "saved"}:
-                _insert_action_if_missing(
+            elif action_type == "saved":
+                _insert_saved_if_missing(
                     conn,
                     cursor,
-                    (user_id, job_key, title, company, location, job_type, skills, apply_url, match_score, action_type)
+                    (user_id, job_key, title, company, location, job_type, skills, apply_url, match_score)
                 )
             conn.commit()
         finally:

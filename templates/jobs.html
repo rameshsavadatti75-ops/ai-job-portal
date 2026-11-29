@@ -89,7 +89,6 @@
             <li class="menu-category">Job Opportunities</li>
             <li class="{% if page_title == 'Find Jobs' %}active{% endif %}"><a href="{{ url_for('jobs.find_jobs') }}">💼 Find Jobs</a></li>
             <li class="{% if page_title == 'Recommended Jobs' %}active{% endif %}"><a href="{{ url_for('jobs.recommended_jobs') }}">✨ Recommended Jobs</a></li>
-            <li class="{% if page_title == 'Applied Jobs' %}active{% endif %}"><a href="{{ url_for('jobs.applied_jobs') }}">🚀 Applied Jobs</a></li>
             <li class="{% if page_title == 'Saved Jobs' %}active{% endif %}"><a href="{{ url_for('jobs.saved_jobs') }}">❤️ Saved Jobs</a></li>
             <li><a href="{{ url_for('jobs.post_job') }}">➕ Post Campus Drive</a></li>
 
@@ -134,7 +133,7 @@
         <div class="content-area">
             <div class="hero-banner" style="display: block;">
                 <h1>💼 {{ page_title }}</h1>
-                <p>Prioritized for Karnataka &amp; India opportunities, scored against your parsed resume skills.</p>
+                <p>Prioritized for Karnataka &amp; India opportunities, scored against your parsed resume skills. External links open directly in a new tab.</p>
                 <form method="GET" action="{{ url_for('jobs.find_jobs') }}" class="filter-bar-grid">
                     <input type="text" id="filterQueryInput" name="q" value="{{ query }}" placeholder="Role or skill (e.g. Python, SQL)">
                     <input type="text" name="location" value="{{ location }}" placeholder="City / State (e.g. Bengaluru)">
@@ -235,27 +234,21 @@
                                         </button>
                                     </form>
 
-                                    <!-- SINGLE UNIFIED APPLY BUTTON: records application + opens external link when available -->
-                                    <form method="POST" action="{{ url_for('jobs.record_job_action') }}"
-                                          style="margin: 0;"
-                                          {% if has_ext_link %}onsubmit="openExternalApplyLink('{{ job.apply_url | e }}')"{% endif %}>
-                                        <input type="hidden" name="action_type" value="applied">
-                                        <input type="hidden" name="title" value="{{ job.title }}">
-                                        <input type="hidden" name="company" value="{{ job.company }}">
-                                        <input type="hidden" name="location" value="{{ job.location }}">
-                                        <input type="hidden" name="job_type" value="{{ job.job_type }}">
-                                        <input type="hidden" name="skills" value="{{ job.skills | join(', ') }}">
-                                        <input type="hidden" name="apply_url" value="{{ job.apply_url }}">
-                                        <input type="hidden" name="match_score" value="{{ job.match_score }}">
-                                        <input type="hidden" name="next_url" value="{{ request.full_path }}">
-                                        <button type="submit" class="btn btn-primary" style="padding: 7px 14px; font-size: 12px;">
-                                            {% if job.is_applied %}
-                                                ✅ Applied {{ '↗' if has_ext_link else '' }}
-                                            {% else %}
-                                                🚀 Apply Now {{ '↗' if has_ext_link else '' }}
-                                            {% endif %}
+                                    {% if has_ext_link %}
+                                        <a href="{{ job.apply_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="padding: 7px 14px; font-size: 12px;">
+                                            🔗 Apply Link ↗
+                                        </a>
+                                    {% else %}
+                                        <button type="button" class="btn btn-primary" style="padding: 7px 14px; font-size: 12px;"
+                                            data-title="{{ job.title }}"
+                                            data-company="{{ job.company }}"
+                                            data-location="{{ job.location }}"
+                                            data-skills="{{ job.skills | join(', ') }}"
+                                            data-missing="{{ (job.missing_skills or []) | join(', ') }}"
+                                            onclick="openPrepModal(this)">
+                                            📌 View Details
                                         </button>
-                                    </form>
+                                    {% endif %}
                                 </div>
                             </div>
                         </div>
@@ -302,12 +295,6 @@
             const url = new URL("{{ url_for('jobs.find_jobs', _external=False) }}", window.location.origin);
             url.searchParams.set("q", skillName);
             window.location.href = url.toString();
-        }
-
-        function openExternalApplyLink(url) {
-            if (url && url !== "#") {
-                window.open(url, "_blank", "noopener,noreferrer");
-            }
         }
 
         function openPrepModal(btn) {
