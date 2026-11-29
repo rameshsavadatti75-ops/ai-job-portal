@@ -2,8 +2,142 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ page_title }} - Alva's College Career Portal</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .profile-top-grid {
+            display: grid;
+            grid-template-columns: 1.35fr 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+        .profile-identity-strip {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding-bottom: 16px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid #f1f5f9;
+            flex-wrap: wrap;
+        }
+        .profile-identity-strip img {
+            width: 66px;
+            height: 66px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #dbeafe;
+        }
+        .profile-form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+        .profile-field {
+            display: flex;
+            flex-direction: column;
+        }
+        .profile-field.full {
+            grid-column: 1 / -1;
+        }
+        .profile-field label {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 6px;
+        }
+        .profile-field input,
+        .profile-field textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 13px;
+            color: #0f172a;
+            background: #ffffff;
+            outline: none;
+            transition: border-color 0.18s, box-shadow 0.18s;
+        }
+        .profile-field input:focus,
+        .profile-field textarea:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+        .profile-field input:disabled {
+            background: #f8fafc;
+            color: #64748b;
+            cursor: not-allowed;
+        }
+        .readiness-meter-bar {
+            width: 100%;
+            height: 9px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+            margin: 10px 0 14px;
+        }
+        .readiness-meter-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #1d63dc 0%, #16a34a 100%);
+            border-radius: 999px;
+            transition: width 0.3s ease;
+        }
+        .checklist-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12.5px;
+            padding: 7px 10px;
+            border-radius: 9px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+        }
+        .checklist-item.done {
+            background: #f0fdf4;
+            border-color: #bbf7d0;
+            color: #166534;
+            font-weight: 600;
+        }
+        .quick-link-pills {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+        .quick-link-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+        }
+        .quick-link-chip:hover {
+            background: #dbeafe;
+        }
+        @media (max-width: 1024px) {
+            .profile-top-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        @media (max-width: 640px) {
+            .profile-form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 </head>
 <body>
     <div class="sidebar">
@@ -18,9 +152,7 @@
             <li class="menu-category">Job Opportunities</li>
             <li><a href="{{ url_for('jobs.find_jobs') }}">💼 Find Jobs</a></li>
             <li><a href="{{ url_for('jobs.recommended_jobs') }}">✨ Recommended Jobs</a></li>
-            <li><a href="{{ url_for('jobs.applied_jobs') }}">🚀 Applied Jobs</a></li>
             <li><a href="{{ url_for('jobs.saved_jobs') }}">❤️ Saved Jobs</a></li>
-            <li><a href="{{ url_for('jobs.post_job') }}">➕ Post Campus Drive</a></li>
 
             <li class="menu-category">Resume Management</li>
             <li><a href="{{ url_for('profile.view_profile') }}">📄 My Resume</a></li>
@@ -33,18 +165,23 @@
             <li><a href="{{ url_for('profile.help_support') }}">❓ Help & Support</a></li>
             <li><a href="{{ url_for('auth.logout') }}">🚪 Logout</a></li>
         </ul>
+        <div class="sidebar-footer-card">
+            <p style="font-weight: 700; margin-bottom: 3px;">🎓 Placement Ready</p>
+            <p style="font-size: 11px; color: #dbeafe; margin-bottom: 10px;">Keep profile &amp; resume synced</p>
+            <a href="{{ url_for('jobs.recommended_jobs') }}" class="btn btn-primary" style="width: 100%; justify-content: center; font-size: 11.5px; padding: 8px; background: #ffffff; color: #0d3b8e;">View Matched Roles &rarr;</a>
+        </div>
     </div>
 
     <div class="main-wrapper">
         <div class="topbar">
             <div class="topbar-college">
                 <div class="college-titles">
-                    <h2>Alva's College, Moodubidire</h2>
-                    <span>Student Career & Placement Support</span>
+                    <h2>🏛️ Alva's College, Moodubidire</h2>
+                    <span>Student Career &amp; Placement Support</span>
                 </div>
             </div>
             <form class="search-bar" method="GET" action="{{ url_for('jobs.find_jobs') }}">
-                <input type="text" name="q" placeholder="Search jobs, companies, skills...">
+                <input type="text" name="q" placeholder="🔍 Search jobs, companies, skills...">
             </form>
             <div class="user-profile-badge">
                 <img src="{{ avatar_url if avatar_url else 'https://ui-avatars.com/api/?name=' + (full_name | urlencode) + '&background=1d63dc&color=fff&size=128' }}" alt="{{ full_name }}">
@@ -58,57 +195,174 @@
         <div class="content-area">
             <div class="hero-banner">
                 <div>
-                    <h1>{{ page_title }}</h1>
-                    <p>Keep your academic program, semester, and account details accurate for campus placements.</p>
+                    <h1>👤 {{ page_title }}</h1>
+                    <p>Manage your academic profile, target placement roles, portfolio links, and resume readiness for campus hiring.</p>
+                    <div class="hero-actions">
+                        <a href="{{ url_for('resume.upload_resume') }}" class="btn btn-primary" style="background: #ffffff; color: #061a44;">📁 Upload / Update Resume</a>
+                        <a href="{{ url_for('jobs.recommended_jobs') }}" class="btn btn-outline">✨ Matched Jobs</a>
+                    </div>
                 </div>
             </div>
 
             {% if message %}
-                <div class="card" style="background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; font-weight: 600;">
+                <div class="card" style="background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; font-weight: 700;">
                     ✅ {{ message }}
                 </div>
             {% endif %}
 
-            <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px;">
-                <div class="card">
-                    <div class="card-header">
-                        <h3>Edit Student Details</h3>
+            {% if error %}
+                <div class="card" style="background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; font-weight: 700;">
+                    ⚠️ {{ error }}
+                </div>
+            {% endif %}
+
+            <div class="profile-top-grid">
+                <div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>🎓 Student &amp; Career Profile</h3>
+                            <span class="match-badge">Member since {{ member_since }}</span>
+                        </div>
+
+                        <div class="profile-identity-strip">
+                            <img src="{{ avatar_url if avatar_url else 'https://ui-avatars.com/api/?name=' + (full_name | urlencode) + '&background=1d63dc&color=fff&size=128' }}" alt="{{ full_name }}">
+                            <div>
+                                <h4 style="font-size: 17px; font-weight: 800; color: #0f172a;">{{ full_name }}</h4>
+                                <p style="font-size: 12.5px; color: #475569; margin-top: 2px;">{{ course_info }} • Target: <strong>{{ target_role }}</strong></p>
+                                <div class="quick-link-pills">
+                                    {% if profile_links.github %}
+                                        <a href="{{ profile_links.github }}" target="_blank" rel="noopener noreferrer" class="quick-link-chip">💻 GitHub ↗</a>
+                                    {% endif %}
+                                    {% if profile_links.linkedin %}
+                                        <a href="{{ profile_links.linkedin }}" target="_blank" rel="noopener noreferrer" class="quick-link-chip">🔗 LinkedIn ↗</a>
+                                    {% endif %}
+                                    {% if profile_links.portfolio %}
+                                        <a href="{{ profile_links.portfolio }}" target="_blank" rel="noopener noreferrer" class="quick-link-chip">🌐 Portfolio ↗</a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <form method="POST" action="{{ url_for('profile.view_profile') }}">
+                            <div class="profile-form-grid">
+                                <div class="profile-field">
+                                    <label for="fullNameInput">Full Name *</label>
+                                    <input type="text" id="fullNameInput" name="full_name" value="{{ user.full_name if user else full_name }}" required>
+                                </div>
+
+                                <div class="profile-field">
+                                    <label>Email Address</label>
+                                    <input type="email" value="{{ user.email if user else '' }}" disabled>
+                                </div>
+
+                                <div class="profile-field">
+                                    <label for="courseInfoInput">Course &amp; Semester</label>
+                                    <input type="text" id="courseInfoInput" name="course_info" value="{{ course_info }}" placeholder="e.g. BCA - 6th Semester">
+                                </div>
+
+                                <div class="profile-field">
+                                    <label for="targetRoleInput">Target Placement Role</label>
+                                    <input type="text" id="targetRoleInput" name="target_role" value="{{ target_role }}" placeholder="e.g. Python Developer, Full Stack Intern">
+                                </div>
+
+                                <div class="profile-field">
+                                    <label for="githubInput">GitHub URL (Optional)</label>
+                                    <input type="url" id="githubInput" name="github_url" value="{{ profile_links.github }}" placeholder="https://github.com/username">
+                                </div>
+
+                                <div class="profile-field">
+                                    <label for="linkedinInput">LinkedIn URL (Optional)</label>
+                                    <input type="url" id="linkedinInput" name="linkedin_url" value="{{ profile_links.linkedin }}" placeholder="https://linkedin.com/in/username">
+                                </div>
+
+                                <div class="profile-field full">
+                                    <label for="portfolioInput">Portfolio / Project Showcase URL (Optional)</label>
+                                    <input type="url" id="portfolioInput" name="portfolio_url" value="{{ profile_links.portfolio }}" placeholder="https://your-portfolio-link.com">
+                                </div>
+
+                                <div class="profile-field full">
+                                    <label for="careerBioInput">Placement Elevator Pitch / Summary (Optional)</label>
+                                    <textarea id="careerBioInput" name="career_bio" rows="3" placeholder="Brief summary of your core stack, projects, and placement goals...">{{ career_bio }}</textarea>
+                                </div>
+                            </div>
+
+                            <div style="margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap;">
+                                <button type="submit" class="btn btn-primary">💾 Save Profile Changes</button>
+                                <a href="{{ url_for('dashboard') }}" class="btn" style="background: #f1f5f9; color: #0f172a;">← Back to Dashboard</a>
+                            </div>
+                        </form>
                     </div>
-                    <form method="POST" action="{{ url_for('profile.settings') }}">
-                        <label style="display:block; font-size:12.5px; font-weight:600; color:#334155; margin-bottom:6px;">Full Name</label>
-                        <input type="text" name="full_name" value="{{ user.full_name if user else full_name }}" required
-                            style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:14px;">
 
-                        <label style="display:block; font-size:12.5px; font-weight:600; color:#334155; margin-bottom:6px;">Email Address</label>
-                        <input type="email" value="{{ user.email if user else '' }}" disabled
-                            style="width:100%; padding:10px 12px; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:14px; background:#f8fafc; color:#64748b;">
-
-                        <label style="display:block; font-size:12.5px; font-weight:600; color:#334155; margin-bottom:6px;">Course &amp; Semester</label>
-                        <input type="text" name="course_info" value="{{ course_info }}" placeholder="e.g. BCA - 6th Semester, BCom - 4th Semester, MCA"
-                            style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:14px;">
-
-                        <label style="display:block; font-size:12.5px; font-weight:600; color:#334155; margin-bottom:6px;">New Portal Password (Optional)</label>
-                        <input type="password" name="new_password" placeholder="Leave blank to keep current password"
-                            style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:16px;">
-
-                        <button type="submit" class="btn btn-primary">Save Profile Changes</button>
-                    </form>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>🔐 Account Security &amp; Password</h3>
+                        </div>
+                        <form method="POST" action="{{ url_for('profile.settings') }}">
+                            <input type="hidden" name="full_name" value="{{ user.full_name if user else full_name }}">
+                            <input type="hidden" name="course_info" value="{{ course_info }}">
+                            <div class="profile-form-grid">
+                                <div class="profile-field">
+                                    <label for="newPasswordInput">New Portal Password</label>
+                                    <input type="password" id="newPasswordInput" name="new_password" placeholder="Min 6 characters (leave blank to keep)">
+                                </div>
+                                <div class="profile-field">
+                                    <label for="confirmPasswordInput">Confirm New Password</label>
+                                    <input type="password" id="confirmPasswordInput" name="confirm_password" placeholder="Re-enter new password">
+                                </div>
+                            </div>
+                            <div style="margin-top: 14px;">
+                                <button type="submit" class="btn" style="background: #0f172a; color: #ffffff;">🔑 Update Password</button>
+                            </div>
+                        </form>
+                    </div>
                 </div>
 
-                <div class="card">
-                    <div class="card-header">
-                        <h3>Resume &amp; Skills Summary</h3>
-                        <a href="{{ url_for('resume.upload_resume') }}" style="font-size: 12px; color: #2563eb; text-decoration: none; font-weight: 600;">Upload New</a>
+                <div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>🎯 Placement Readiness</h3>
+                            <span class="match-badge">{{ readiness_score }}% Ready</span>
+                        </div>
+                        <p style="font-size: 12.5px; color: #475569;">Complete these essentials so recruiters and job matching work at peak accuracy.</p>
+                        <div class="readiness-meter-bar">
+                            <div class="readiness-meter-fill" style="width: {{ readiness_score }}%;"></div>
+                        </div>
+                        <ul class="checklist-list">
+                            {% for item in checklist %}
+                                <li class="checklist-item {% if item.done %}done{% endif %}">
+                                    <span>{{ '✅' if item.done else '⬜' }}</span>
+                                    <span>{{ item.label }}</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
                     </div>
-                    {% if skills %}
-                        <p style="font-size: 12.5px; color: #475569; margin-bottom: 10px;">Extracted skills currently used for job matching:</p>
-                        {% for s in skills %}
-                            <span class="skill-badge">{{ s }}</span>
-                        {% endfor %}
-                    {% else %}
-                        <p style="font-size: 13px; color: #64748b; margin-bottom: 12px;">No resume uploaded yet.</p>
-                        <a href="{{ url_for('resume.upload_resume') }}" class="btn btn-primary" style="font-size: 12px;">Upload Resume &rarr;</a>
-                    {% endif %}
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>📄 Resume &amp; Skills Snapshot</h3>
+                            <a href="{{ url_for('resume.upload_resume') }}" style="font-size: 12px; color: #2563eb; text-decoration: none; font-weight: 700;">Upload New &rarr;</a>
+                        </div>
+
+                        {% if resume_filename %}
+                            <div style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 11px 12px; border-radius: 10px; margin-bottom: 14px;">
+                                <div style="font-size: 13px; font-weight: 700; color: #0f172a;">📎 {{ resume_filename }}</div>
+                                <div style="font-size: 11.5px; color: #64748b; margin-top: 2px;">Last uploaded: {{ upload_date }}</div>
+                            </div>
+                        {% else %}
+                            <p style="font-size: 12.5px; color: #64748b; margin-bottom: 12px;">No resume file uploaded yet.</p>
+                        {% endif %}
+
+                        {% if skills %}
+                            <p style="font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 8px;">Extracted Skills ({{ skills|length }}):</p>
+                            <div>
+                                {% for s in skills %}
+                                    <a href="{{ url_for('jobs.find_jobs', q=s) }}" class="skill-badge" style="text-decoration:none;">{{ s }}</a>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <a href="{{ url_for('resume.upload_resume') }}" class="btn btn-primary" style="font-size: 12px;">Upload Resume to Extract Skills &rarr;</a>
+                        {% endif %}
+                    </div>
                 </div>
             </div>
         </div>
