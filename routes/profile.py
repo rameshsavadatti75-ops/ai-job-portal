@@ -1,6 +1,5 @@
 import hashlib
 import os
-import re
 from datetime import datetime
 from flask import Blueprint, render_template, request, redirect, url_for, session
 from database import get_db_connection
@@ -18,19 +17,6 @@ def _format_upload_date(raw_date):
         return datetime.fromisoformat(str(raw_date)).strftime("%d %b %Y")
     except ValueError:
         return str(raw_date)
-
-
-def _extract_links_from_text(text):
-    if not text:
-        return {"github": "", "linkedin": "", "portfolio": ""}
-    urls = re.findall(r"https?://[^\s)\]>]+", str(text))
-    github = next((u for u in urls if "github.com" in u.lower()), "")
-    linkedin = next((u for u in urls if "linkedin.com" in u.lower()), "")
-    portfolio = next(
-        (u for u in urls if "github.com" not in u.lower() and "linkedin.com" not in u.lower()),
-        ""
-    )
-    return {"github": github, "linkedin": linkedin, "portfolio": portfolio}
 
 
 def _compute_readiness(user, resume_filename, skills):
@@ -71,15 +57,24 @@ def _compute_readiness(user, resume_filename, skills):
 def _load_profile_data(user_id):
     conn = get_db_connection()
     cursor = conn.cursor()
+    user = None
+    resume = None
     try:
-        cursor.execute(
-            "SELECT id, full_name, email, avatar_url, course_info, created_at FROM users WHERE id = ?",
-            (user_id,)
-        )
-        user = cursor.fetchone()
+        try:
+            cursor.execute(
+                "SELECT id, full_name, email, avatar_url, course_info, created_at FROM users WHERE id = ?",
+                (user_id,)
+            )
+            user = cursor.fetchone()
+        except Exception:
+            cursor.execute(
+                "SELECT id, full_name, email, avatar_url, course_info FROM users WHERE id = ?",
+                (user_id,)
+            )
+            user = cursor.fetchone()
 
         cursor.execute(
-            "SELECT resume_filepath, parsed_skills, extracted_text, uploaded_at FROM resumes WHERE user_id = ? ORDER BY uploaded_at DESC, id DESC LIMIT 1",
+            "SELECT resume_filepath, parsed_skills, uploaded_at FROM resumes WHERE user_id = ? ORDER BY uploaded_at DESC, id DESC LIMIT 1",
             (user_id,)
         )
         resume = cursor.fetchone()
@@ -90,19 +85,16 @@ def _load_profile_data(user_id):
     skills = []
     resume_filename = None
     upload_date = "Not uploaded yet"
-    extracted_text = ""
 
     if resume:
         filepath = resume.get("resume_filepath")
         if filepath:
             resume_filename = os.path.basename(str(filepath))
         upload_date = _format_upload_date(resume.get("uploaded_at"))
-        extracted_text = str(resume.get("extracted_text") or "")
         if resume.get("parsed_skills"):
             skills = [s.strip() for s in str(resume["parsed_skills"]).split(",") if s.strip()]
 
     readiness_score, checklist = _compute_readiness(user, resume_filename, skills)
-    detected_links = _extract_links_from_text(extracted_text)
 
     member_since = "Active Member"
     if user and user.get("created_at"):
@@ -117,7 +109,7 @@ def _load_profile_data(user_id):
         "skills": skills,
         "readiness_score": readiness_score,
         "checklist": checklist,
-        "detected_links": detected_links,
+        "detected_links": {"github": "", "linkedin": "", "portfolio": ""},
     }
 
 
