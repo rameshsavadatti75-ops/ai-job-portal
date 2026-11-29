@@ -19,6 +19,124 @@
             overflow-x: hidden;
         }
 
+        /* LOGOUT FAREWELL SPLASH SCREEN */
+        .farewell-splash {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 28px;
+            color: #ffffff;
+            background: radial-gradient(circle at top, #1d63dc 0%, #0d3b8e 50%, #061a44 100%);
+            opacity: 1;
+            transition: opacity 0.55s ease, visibility 0.55s ease;
+        }
+
+        .farewell-splash.hide {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .farewell-logo-ring {
+            width: 94px;
+            height: 94px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.14);
+            border: 2px solid rgba(147, 197, 253, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 18px;
+            box-shadow: 0 16px 38px rgba(0, 0, 0, 0.3);
+            animation: farewellPop 0.7s ease forwards;
+        }
+
+        .farewell-logo-ring img {
+            width: 66px;
+            height: 66px;
+            object-fit: contain;
+        }
+
+        .farewell-pill {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(147, 197, 253, 0.35);
+            color: #bfdbfe;
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            padding: 5px 14px;
+            border-radius: 999px;
+            margin-bottom: 12px;
+            animation: farewellFadeUp 0.7s ease 0.08s both;
+        }
+
+        .farewell-title {
+            font-size: 36px;
+            font-weight: 800;
+            letter-spacing: -0.4px;
+            margin-bottom: 10px;
+            animation: farewellFadeUp 0.75s ease 0.14s both;
+        }
+
+        .farewell-subtitle {
+            max-width: 580px;
+            font-size: 15.5px;
+            line-height: 1.6;
+            color: #e2e8f0;
+            animation: farewellFadeUp 0.8s ease 0.22s both;
+        }
+
+        .farewell-progress-track {
+            width: 220px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.22);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 22px;
+        }
+
+        .farewell-progress-bar {
+            height: 100%;
+            width: 0%;
+            background: #60a5fa;
+            border-radius: 999px;
+            animation: farewellBar 2.35s linear forwards;
+        }
+
+        .farewell-continue-btn {
+            margin-top: 14px;
+            background: rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 6px 16px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        @keyframes farewellPop {
+            0% { transform: scale(0.75); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes farewellFadeUp {
+            0% { transform: translateY(14px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes farewellBar {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+
         .split-screen {
             display: flex;
             min-height: 100vh;
@@ -763,6 +881,23 @@
     </style>
 </head>
 <body>
+    {% if show_farewell %}
+    <div class="farewell-splash" id="farewellSplash">
+        <div class="farewell-logo-ring">
+            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Alva's College Logo">
+        </div>
+        <span class="farewell-pill">Session Signed Out Safely</span>
+        <h1 class="farewell-title">Thank You for Visiting, {{ farewell_name or "Student" }}! 🙏</h1>
+        <p class="farewell-subtitle">
+            Alva's College Student Career &amp; Placement Portal &mdash; Moodubidire. Keep building your skills and chasing great opportunities. Skills Today. Better Tomorrow.
+        </p>
+        <div class="farewell-progress-track">
+            <div class="farewell-progress-bar"></div>
+        </div>
+        <button type="button" class="farewell-continue-btn" onclick="dismissFarewellSplash()">Continue to Sign In &rarr;</button>
+    </div>
+    {% endif %}
+
     <div class="split-screen">
         <!-- LEFT HERO SECTION -->
         <div class="hero-left">
@@ -1031,6 +1166,20 @@
     </div>
 
     <script>
+        function dismissFarewellSplash() {
+            const splash = document.getElementById("farewellSplash");
+            if (splash) {
+                splash.classList.add("hide");
+                setTimeout(() => splash.remove(), 600);
+            }
+        }
+
+        (function initFarewellAutoDismiss() {
+            if (document.getElementById("farewellSplash")) {
+                setTimeout(dismissFarewellSplash, 2500);
+            }
+        })();
+
         (function applyRegisteredPrefill() {
             const params = new URLSearchParams(window.location.search);
             const emailParam = (params.get("registered_email") || "").trim();

@@ -377,7 +377,6 @@ def register():
 
         _send_welcome_email(email, full_name, college_name=college_name, register_number=register_number)
 
-        # Redirect to /login with registered_email so the login form auto-fills it
         return redirect(url_for("auth.login", registered_email=email, registered=1))
 
     return render_template("register.html")
@@ -412,11 +411,19 @@ def login():
 
     prefill_email = (request.args.get("registered_email") or "").strip().lower()
     just_registered = request.args.get("registered") == "1"
+    show_farewell = request.args.get("logged_out") == "1"
+    farewell_name = (request.args.get("name") or "Student").strip()[:60]
     info_msg = None
     if prefill_email and just_registered:
         info_msg = f"Account created for {prefill_email}. Enter your password below to sign in."
 
-    return render_template("login.html", info=info_msg, prefill_email=prefill_email)
+    return render_template(
+        "login.html",
+        info=info_msg,
+        prefill_email=prefill_email,
+        show_farewell=show_farewell,
+        farewell_name=farewell_name,
+    )
 
 
 @auth_bp.route("/forgot-password", methods=["POST"])
@@ -549,5 +556,6 @@ def linkedin_callback():
 
 @auth_bp.route("/logout")
 def logout():
+    farewell_name = (session.get("full_name") or "Student").strip()
     session.clear()
-    return redirect(url_for("auth.login"))
+    return redirect(url_for("auth.login", logged_out=1, name=farewell_name))
