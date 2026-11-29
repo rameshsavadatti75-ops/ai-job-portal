@@ -2,10 +2,310 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard - Alva's College Career Portal</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        /* 2.5s WELCOME SPLASH OVERLAY */
+        .welcome-splash {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 28px;
+            color: #ffffff;
+            background: radial-gradient(circle at top, #1d63dc 0%, #0d3b8e 48%, #061a44 100%);
+            opacity: 1;
+            transition: opacity 0.55s ease, visibility 0.55s ease;
+        }
+
+        .welcome-splash.hide {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .splash-logo-wrap {
+            width: 88px;
+            height: 88px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.14);
+            border: 2px solid rgba(147, 197, 253, 0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 18px;
+            box-shadow: 0 14px 35px rgba(0, 0, 0, 0.28);
+            animation: splashPop 0.7s ease forwards;
+        }
+
+        .splash-logo-wrap img {
+            width: 62px;
+            height: 62px;
+            object-fit: contain;
+        }
+
+        .splash-title {
+            font-size: 36px;
+            font-weight: 800;
+            letter-spacing: -0.4px;
+            margin-bottom: 10px;
+            animation: splashSlideUp 0.75s ease 0.1s both;
+        }
+
+        .splash-subtitle {
+            max-width: 600px;
+            font-size: 16px;
+            line-height: 1.55;
+            color: #dbeafe;
+            animation: splashSlideUp 0.8s ease 0.22s both;
+        }
+
+        .splash-progress-track {
+            width: 220px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 22px;
+        }
+
+        .splash-progress-bar {
+            height: 100%;
+            width: 0%;
+            background: #60a5fa;
+            border-radius: 999px;
+            animation: splashLoad 2.3s linear forwards;
+        }
+
+        .splash-skip-btn {
+            margin-top: 14px;
+            background: rgba(255, 255, 255, 0.12);
+            color: #e2e8f0;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 5px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        @keyframes splashPop {
+            0% { transform: scale(0.75); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes splashSlideUp {
+            0% { transform: translateY(14px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes splashLoad {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+
+        /* OFFICIAL CAMPUS PLACEMENT TICKER */
+        .placement-ticker {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: linear-gradient(90deg, #eff6ff 0%, #f8fafc 100%);
+            border: 1px solid #bfdbfe;
+            border-radius: 10px;
+            padding: 9px 14px;
+            margin-bottom: 18px;
+            font-size: 12.5px;
+            color: #1e3a8a;
+        }
+
+        .ticker-badge {
+            background: #1d63dc;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        /* AI CAREER ASSISTANT BOT WIDGET */
+        .ai-bot-fab {
+            position: fixed;
+            right: 24px;
+            bottom: 24px;
+            z-index: 990;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 18px;
+            border: none;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #1d63dc 0%, #0d3b8e 100%);
+            color: #ffffff;
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 12px 28px rgba(13, 59, 142, 0.35);
+            transition: transform 0.15s ease;
+        }
+
+        .ai-bot-fab:hover {
+            transform: translateY(-2px);
+        }
+
+        .ai-bot-drawer {
+            display: none;
+            position: fixed;
+            right: 24px;
+            bottom: 84px;
+            width: 370px;
+            max-width: calc(100vw - 32px);
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 16px;
+            box-shadow: 0 22px 50px rgba(15, 23, 42, 0.22);
+            z-index: 995;
+            overflow: hidden;
+            flex-direction: column;
+        }
+
+        .ai-bot-drawer.open {
+            display: flex;
+        }
+
+        .ai-bot-header {
+            background: linear-gradient(135deg, #0d3b8e 0%, #1d63dc 100%);
+            color: #ffffff;
+            padding: 13px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .ai-bot-header h4 {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .ai-bot-header small {
+            font-size: 11px;
+            color: #dbeafe;
+        }
+
+        .ai-bot-close {
+            background: rgba(255, 255, 255, 0.16);
+            border: none;
+            color: #ffffff;
+            width: 26px;
+            height: 26px;
+            border-radius: 7px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .ai-bot-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            padding: 10px 12px;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .ai-chip {
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .ai-bot-messages {
+            padding: 12px 14px;
+            height: 270px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: #ffffff;
+        }
+
+        .bot-msg {
+            max-width: 88%;
+            padding: 9px 12px;
+            border-radius: 12px;
+            font-size: 12.5px;
+            line-height: 1.5;
+            white-space: pre-line;
+        }
+
+        .bot-msg.ai {
+            align-self: flex-start;
+            background: #f1f5f9;
+            color: #0f172a;
+            border-bottom-left-radius: 3px;
+        }
+
+        .bot-msg.user {
+            align-self: flex-end;
+            background: #1d63dc;
+            color: #ffffff;
+            border-bottom-right-radius: 3px;
+        }
+
+        .ai-bot-input-row {
+            display: flex;
+            gap: 8px;
+            padding: 10px 12px;
+            border-top: 1px solid #e2e8f0;
+            background: #f8fafc;
+        }
+
+        .ai-bot-input-row input {
+            flex: 1;
+            padding: 9px 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            font-size: 12.5px;
+            outline: none;
+        }
+
+        .ai-bot-input-row button {
+            padding: 0 14px;
+            border: none;
+            border-radius: 9px;
+            background: #1d63dc;
+            color: #ffffff;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+    </style>
 </head>
 <body>
+    <!-- 2.5-SECOND WELCOME SPLASH OVERLAY -->
+    <div class="welcome-splash" id="welcomeSplash">
+        <div class="splash-logo-wrap">
+            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Alva's College Logo">
+        </div>
+        <h1 class="splash-title">Welcome, {{ full_name }}</h1>
+        <p class="splash-subtitle">
+            Welcome to Alva's College Student Career Portal &mdash; AI-Powered Placement &amp; Skill Matching. Skills Today. Better Tomorrow.
+        </p>
+        <div class="splash-progress-track">
+            <div class="splash-progress-bar"></div>
+        </div>
+        <button type="button" class="splash-skip-btn" onclick="dismissWelcomeSplash()">Enter Dashboard &rarr;</button>
+    </div>
+
     <div class="sidebar">
         <div class="sidebar-header">
             <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Alva's Logo">
@@ -60,6 +360,14 @@
         </div>
 
         <div class="content-area">
+            <div class="placement-ticker">
+                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <span class="ticker-badge">OFFICIAL PORTAL</span>
+                    <span>Keep your resume updated for campus &amp; off-campus placement drives. Need help? Click <strong>Ask Alva AI</strong> anytime.</span>
+                </div>
+                <a href="{{ url_for('jobs.recommended_jobs') }}" style="color:#1d4ed8; font-weight:700; text-decoration:none; white-space:nowrap;">Matched Roles &rarr;</a>
+            </div>
+
             <div class="hero-banner">
                 <div>
                     <h1>Welcome, {{ full_name }} 👋</h1>
@@ -216,14 +524,119 @@
         </div>
     </div>
 
+    <!-- AI CAREER ASSISTANT BOT -->
+    <button type="button" class="ai-bot-fab" onclick="toggleAiBot()">
+        <span>🤖</span>
+        <span>Ask Alva AI</span>
+    </button>
+
+    <div class="ai-bot-drawer" id="aiBotDrawer">
+        <div class="ai-bot-header">
+            <div>
+                <h4>Alva AI Career Assistant</h4>
+                <small>Placement, Resume &amp; Skill Guidance</small>
+            </div>
+            <button type="button" class="ai-bot-close" onclick="toggleAiBot()">&times;</button>
+        </div>
+
+        <div class="ai-bot-chips">
+            <button type="button" class="ai-chip" onclick="sendQuickPrompt('Analyze my skill gap')">Skill Gap</button>
+            <button type="button" class="ai-chip" onclick="sendQuickPrompt('How do I improve my resume strength?')">Resume Tips</button>
+            <button type="button" class="ai-chip" onclick="sendQuickPrompt('How should I prepare for placement interviews?')">Interview Prep</button>
+            <button type="button" class="ai-chip" onclick="sendQuickPrompt('How do I use this portal?')">Portal Guide</button>
+        </div>
+
+        <div class="ai-bot-messages" id="aiBotMessages">
+            <div class="bot-msg ai">Hi {{ full_name }}! Ask me anything about your skill gaps, resume strength, job matches, interview prep, or how to use Alva's Career Portal.</div>
+        </div>
+
+        <form class="ai-bot-input-row" onsubmit="handleAiBotSubmit(event)">
+            <input type="text" id="aiBotInput" placeholder="Ask a career or portal question..." autocomplete="off" required>
+            <button type="submit">Send</button>
+        </form>
+    </div>
+
     <script>
+    function dismissWelcomeSplash() {
+        const splash = document.getElementById("welcomeSplash");
+        if (splash) {
+            splash.classList.add("hide");
+            setTimeout(() => splash.remove(), 600);
+        }
+    }
+
     (function () {
         const ring = document.querySelector(".strength-ring");
         if (ring) {
             const pct = Math.max(0, Math.min(100, Number(ring.dataset.score) || 0));
             ring.style.background = `conic-gradient(#16a34a 0% ${pct}%, #e2e8f0 ${pct}% 100%)`;
         }
+
+        // Auto-dismiss welcome splash after ~2.5 seconds
+        setTimeout(dismissWelcomeSplash, 2500);
     })();
+
+    function toggleAiBot() {
+        const drawer = document.getElementById("aiBotDrawer");
+        if (!drawer) return;
+        drawer.classList.toggle("open");
+        if (drawer.classList.contains("open")) {
+            setTimeout(() => document.getElementById("aiBotInput")?.focus(), 50);
+        }
+    }
+
+    function appendBotMessage(text, sender) {
+        const box = document.getElementById("aiBotMessages");
+        if (!box) return;
+        const div = document.createElement("div");
+        div.className = `bot-msg ${sender}`;
+        div.textContent = text;
+        box.appendChild(div);
+        box.scrollTop = box.scrollHeight;
+    }
+
+    async function sendQuickPrompt(promptText) {
+        const drawer = document.getElementById("aiBotDrawer");
+        if (drawer && !drawer.classList.contains("open")) {
+            drawer.classList.add("open");
+        }
+        await askAlvaAi(promptText);
+    }
+
+    async function handleAiBotSubmit(event) {
+        event.preventDefault();
+        const input = document.getElementById("aiBotInput");
+        const msg = (input?.value || "").trim();
+        if (!msg) return;
+        input.value = "";
+        await askAlvaAi(msg);
+    }
+
+    async function askAlvaAi(msg) {
+        appendBotMessage(msg, "user");
+        const thinkingId = "thinking_" + Date.now();
+        const box = document.getElementById("aiBotMessages");
+        const thinkingEl = document.createElement("div");
+        thinkingEl.className = "bot-msg ai";
+        thinkingEl.id = thinkingId;
+        thinkingEl.textContent = "Thinking...";
+        box?.appendChild(thinkingEl);
+        if (box) box.scrollTop = box.scrollHeight;
+
+        try {
+            const res = await fetch("{{ url_for('career_bot') }}", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ message: msg })
+            });
+            const data = await res.json();
+            document.getElementById(thinkingId)?.remove();
+            appendBotMessage(data.reply || "I'm ready to help with your career and placement questions.", "ai");
+        } catch (err) {
+            document.getElementById(thinkingId)?.remove();
+            appendBotMessage("Could not reach Alva AI right now. Please try again in a moment.", "ai");
+        }
+    }
     </script>
 </body>
 </html>
