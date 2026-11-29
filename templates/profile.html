@@ -78,6 +78,7 @@
         }
         .readiness-meter-fill {
             height: 100%;
+            width: 0%;
             background: linear-gradient(90deg, #1d63dc 0%, #16a34a 100%);
             border-radius: 999px;
             transition: width 0.3s ease;
@@ -325,7 +326,7 @@
                         </div>
                         <p style="font-size: 12.5px; color: #475569;">Complete these essentials so recruiters and job matching work at peak accuracy.</p>
                         <div class="readiness-meter-bar">
-                            <div class="readiness-meter-fill" style="width: {{ readiness_score }}%;"></div>
+                            <div class="readiness-meter-fill" id="readinessMeterFill" data-readiness="{{ readiness_score | default(20) }}"></div>
                         </div>
                         <ul class="checklist-list">
                             {% for item in checklist %}
@@ -367,5 +368,15 @@
             </div>
         </div>
     </div>
+
+    <script>
+        (function () {
+            const fill = document.getElementById("readinessMeterFill");
+            if (fill) {
+                const pct = Math.max(0, Math.min(100, Number(fill.dataset.readiness) || 0));
+                fill.style.width = pct + "%";
+            }
+        })();
+    </script>
 </body>
 </html>
