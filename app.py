@@ -1,5 +1,6 @@
 import os
 from datetime import datetime
+import requests
 from flask import Flask, jsonify, render_template, redirect, request, url_for, session
 from werkzeug.middleware.proxy_fix import ProxyFix
 from config import Config
@@ -97,7 +98,7 @@ def _get_user_dashboard_context(user_id):
     }
 
 
-def _build_career_bot_reply(message: str, ctx: dict) -> str:
+def _build_local_career_reply(message: str, ctx: dict) -> str:
     q = (message or "").strip().lower()
     name = ctx.get("full_name") or "Student"
     skills = ctx.get("skills_list") or []
@@ -109,7 +110,6 @@ def _build_career_bot_reply(message: str, ctx: dict) -> str:
     strength = ctx.get("strength_score", 20)
     top_jobs = ctx.get("top_jobs") or []
 
-    # Compute missing skills from top recommended roles
     user_skill_set = {s.lower() for s in skills}
     missing_skills = []
     for job in top_jobs:
@@ -117,63 +117,144 @@ def _build_career_bot_reply(message: str, ctx: dict) -> str:
             if req_skill.lower() not in user_skill_set and req_skill not in missing_skills:
                 missing_skills.append(req_skill)
 
-    if any(w in q for w in ["skill gap", "missing skill", "what should i learn", "improve skill"]):
+    if any(w in q for w in ["skill gap", "missing skill", "what should i learn", "improve skill", "roadmap"]):
         skills_text = ", ".join(skills) if skills else "None extracted yet"
         gap_text = ", ".join(missing_skills[:6]) if missing_skills else "Git, SQL, REST APIs, Cloud basics"
         return (
-            f"Hi {name}, here is your current skill snapshot:\n"
-            f"• Extracted Skills ({len(skills)}): {skills_text}\n"
-            f"• High-Demand Skills to Add Next: {gap_text}\n"
-            f"• Next Step: Build 1–2 practical projects using those skills, list them clearly on your resume, and re-upload under Upload / Update to boost your match score."
+            f"🎯 Skill Gap & Growth Plan for {name}:\n"
+            f"• Current Skills ({len(skills)}): {skills_text}\n"
+            f"• High-Demand Skills to Add: {gap_text}\n"
+            f"• Action Plan: Build 1–2 real projects demonstrating those skills, add live/GitHub links to your resume, and re-upload under Upload / Update."
         )
 
     if any(w in q for w in ["resume", "strength", "ats", "cv"]):
         status_line = f"Uploaded ({ctx.get('resume_filename')})" if has_resume else "Not uploaded yet"
         return (
-            f"Your current Resume Strength is {strength}% (Resume Status: {status_line}).\n"
-            "To raise your resume score:\n"
-            "• Use a clean, single-column PDF/DOCX layout with clear headings (Skills, Projects, Education, Internships).\n"
-            "• Include measurable impact in projects (e.g., accuracy %, response time, users/records handled).\n"
-            "• Keep core technical keywords (languages, frameworks, databases, tools) explicit rather than buried inside images."
+            f"📄 Resume & ATS Review ({strength}% Strength • {status_line}):\n"
+            "• Structure: Keep a clean single-column layout with clear Education, Skills, Projects, and Experience sections.\n"
+            "• Metrics: Quantify outcomes in every project (users, accuracy %, speedups, or APIs built).\n"
+            "• Keywords: Match exact role keywords (Python, SQL, Flask/PHP, Git, REST APIs) so skill matching scores higher."
         )
 
-    if any(w in q for w in ["match", "job", "recommend", "apply", "save"]):
-        top_names = ", ".join(f"{j.get('title')} ({j.get('match_score')}%)" for j in top_jobs[:3]) or "Browse Find Jobs"
+    if any(w in q for w in ["match", "job", "recommend", "apply", "save", "placement", "drive", "company"]):
+        top_names = ", ".join(f"{j.get('title')} at {j.get('company')} ({j.get('match_score')}%)" for j in top_jobs[:3]) or "Browse Find Jobs"
         return (
-            f"You currently have {rec_count} active job matches with a Best Match Score of {best_match}% "
-            f"({applied_count} applied, {saved_count} saved).\n"
-            f"• Top Roles Right Now: {top_names}\n"
-            "• Tip: Open Find Jobs or Recommended Jobs, filter by skills you know, bookmark roles you want to target, and apply early."
+            f"💼 Placement & Job Match Summary ({rec_count} roles • Best Match: {best_match}%):\n"
+            f"• Top Matches: {top_names}\n"
+            f"• Tracked Activity: {applied_count} Applied • {saved_count} Saved\n"
+            "• Tip: Prioritize roles with 60%+ match first, save target companies, and use Apply & Open Link to track every application."
         )
 
-    if any(w in q for w in ["interview", "prepare", "prep", "aptitude", "coding"]):
+    if any(w in q for w in ["interview", "prepare", "prep", "aptitude", "coding", "hr", "round"]):
         return (
-            f"Placement Interview Prep Roadmap for {name}:\n"
-            "1. Core Fundamentals: Revise OOP, data structures, DBMS/SQL queries, and your main project architecture end-to-end.\n"
-            "2. Aptitude & Logical Reasoning: Practice timed quantitative, logical, and verbal questions daily.\n"
-            "3. STAR Stories: Prepare 2–3 clear examples of challenges solved, teamwork, and debugging in your projects.\n"
-            "4. Check Career Resources in the left sidebar for structured study links."
+            f"🎤 Placement Interview Playbook for {name}:\n"
+            "• Technical Round: Master core fundamentals (OOP, DBMS/SQL, data structures, networking) and explain every line of your main project.\n"
+            "• Coding & Aptitude: Practice timed logical reasoning, quantitative aptitude, and standard array/string/SQL problems.\n"
+            "• HR & Behavioral: Prepare crisp answers for 'Tell me about yourself', strengths/weaknesses, and why you want the role."
         )
 
-    if any(w in q for w in ["portal", "feature", "how to use", "help", "alvas", "college"]):
+    if any(w in q for w in ["portal", "feature", "how to use", "help", "alvas", "college", "dashboard"]):
         return (
-            "Alva's College Student Career Portal Guide:\n"
-            "• Dashboard: Track your resume status, extracted skills, resume strength, top matches, and saved/applied counts.\n"
-            "• Upload / Update: Upload or refresh your resume so the portal extracts skills and calculates job match percentages.\n"
-            "• Find Jobs & Recommended Jobs: Search openings, inspect skill alignment, and save or apply to roles.\n"
-            "• Profile & Career Resources: Keep your student details updated and access placement preparation material."
+            "🏫 Alva's College Student Career Portal Guide:\n"
+            "• Dashboard: View live match counts, resume strength, extracted skills, and top recommendations.\n"
+            "• Upload / Update: Upload your latest resume to refresh parsed skills and job match percentages.\n"
+            "• Find Jobs & Recommended Jobs: Filter by location/region, match %, and role type, then save or apply.\n"
+            "• Profile & Career Resources: Manage student details and access placement prep guides."
         )
 
-    skills_summary = ", ".join(skills[:6]) if skills else "no resume skills parsed yet"
+    skills_summary = ", ".join(skills[:6]) if skills else "no resume skills extracted yet"
     return (
-        f"Hello {name}! I'm Alva AI, your Career & Placement Assistant for Alva's College.\n"
-        f"Right now your profile shows {strength}% resume strength, {best_match}% best job match, and {skills_summary}.\n"
-        "Ask me about:\n"
-        "• Skill gaps & what to learn next\n"
-        "• Improving your resume strength\n"
-        "• Job recommendations & match scores\n"
-        "• Technical & placement interview preparation"
+        f"🤖 Hi {name}! I'm Alva AI — your placement & career assistant for Alva's College.\n"
+        f"Your profile currently has {strength}% resume strength, {best_match}% best job match, and {skills_summary}.\n"
+        "Ask me anything about jobs, placements, skills, resumes, projects, or interviews!"
     )
+
+
+def _call_llm_career_bot(message: str, history: list, ctx: dict) -> str | None:
+    top_jobs_summary = "; ".join(
+        f"{j.get('title')} @ {j.get('company')} ({j.get('location')}, {j.get('match_score')}% match)"
+        for j in (ctx.get("top_jobs") or [])[:5]
+    ) or "General campus & entry-level roles"
+
+    system_prompt = (
+        "You are Alva AI, an intelligent career, placement, job-search, resume, skill-building, and interview assistant "
+        "for Alva's College Student Career Portal (Moodubidire, Karnataka, India). "
+        "Give clear, structured, practical, encouraging answers tailored to students and placement preparation. "
+        f"Student context: Name={ctx.get('full_name')}, Course={ctx.get('course_info')}, "
+        f"ResumeUploaded={bool(ctx.get('resume_filename'))}, ResumeStrength={ctx.get('strength_score')}%, "
+        f"ExtractedSkills={', '.join(ctx.get('skills_list') or []) or 'None yet'}, "
+        f"BestMatchScore={ctx.get('best_match_score')}%, Applied={ctx.get('applied_count')}, Saved={ctx.get('saved_count')}, "
+        f"TopJobs={top_jobs_summary}."
+    )
+
+    clean_history = []
+    for item in (history or [])[-8:]:
+        role = item.get("role")
+        content = (item.get("content") or "").strip()
+        if role in ("user", "assistant") and content:
+            clean_history.append({"role": role, "content": content[:800]})
+
+    # 1. Gemini API if GEMINI_API_KEY is set
+    gemini_key = (os.environ.get("GEMINI_API_KEY") or "").strip()
+    if gemini_key:
+        try:
+            contents = []
+            for h in clean_history:
+                g_role = "model" if h["role"] == "assistant" else "user"
+                contents.append({"role": g_role, "parts": [{"text": h["content"]}]})
+            contents.append({"role": "user", "parts": [{"text": message}]})
+
+            resp = requests.post(
+                f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={gemini_key}",
+                json={
+                    "system_instruction": {"parts": [{"text": system_prompt}]},
+                    "contents": contents,
+                    "generationConfig": {"temperature": 0.6, "maxOutputTokens": 700},
+                },
+                timeout=20,
+            )
+            if resp.status_code == 200:
+                data = resp.json()
+                candidates = data.get("candidates") or []
+                if candidates:
+                    parts = ((candidates[0].get("content") or {}).get("parts")) or []
+                    text = "".join(p.get("text", "") for p in parts).strip()
+                    if text:
+                        return text
+        except Exception:
+            pass
+
+    # 2. Groq or OpenAI-compatible API if GROQ_API_KEY or OPENAI_API_KEY is set
+    groq_key = (os.environ.get("GROQ_API_KEY") or "").strip()
+    openai_key = (os.environ.get("OPENAI_API_KEY") or "").strip()
+
+    if groq_key or openai_key:
+        endpoint = (
+            "https://api.groq.com/openai/v1/chat/completions"
+            if groq_key
+            else "https://api.openai.com/v1/chat/completions"
+        )
+        model = "llama-3.3-70b-versatile" if groq_key else "gpt-4o-mini"
+        api_key = groq_key or openai_key
+        msgs = [{"role": "system", "content": system_prompt}] + clean_history + [{"role": "user", "content": message}]
+        try:
+            resp = requests.post(
+                endpoint,
+                headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+                json={"model": model, "messages": msgs, "temperature": 0.6, "max_tokens": 700},
+                timeout=20,
+            )
+            if resp.status_code == 200:
+                data = resp.json()
+                choices = data.get("choices") or []
+                if choices:
+                    text = ((choices[0].get("message") or {}).get("content") or "").strip()
+                    if text:
+                        return text
+        except Exception:
+            pass
+
+    return None
 
 
 @app.route("/api/career-bot", methods=["POST"])
@@ -183,11 +264,13 @@ def career_bot():
 
     payload = request.get_json(silent=True) or {}
     user_message = (payload.get("message") or "").strip()
+    history = payload.get("history") or []
     if not user_message:
         return jsonify({"ok": False, "reply": "Please type a question first."}), 400
 
     ctx = _get_user_dashboard_context(session["user_id"])
-    reply_text = _build_career_bot_reply(user_message, ctx)
+    llm_reply = _call_llm_career_bot(user_message, history, ctx)
+    reply_text = llm_reply or _build_local_career_reply(user_message, ctx)
     return jsonify({"ok": True, "reply": reply_text})
 
 

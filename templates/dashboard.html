@@ -30,8 +30,8 @@
         }
 
         .splash-logo-wrap {
-            width: 88px;
-            height: 88px;
+            width: 90px;
+            height: 90px;
             border-radius: 50%;
             background: rgba(255, 255, 255, 0.14);
             border: 2px solid rgba(147, 197, 253, 0.55);
@@ -44,8 +44,8 @@
         }
 
         .splash-logo-wrap img {
-            width: 62px;
-            height: 62px;
+            width: 64px;
+            height: 64px;
             object-fit: contain;
         }
 
@@ -114,10 +114,10 @@
             align-items: center;
             justify-content: space-between;
             gap: 12px;
-            background: linear-gradient(90deg, #eff6ff 0%, #f8fafc 100%);
+            background: linear-gradient(90deg, #eff6ff 0%, #ffffff 100%);
             border: 1px solid #bfdbfe;
-            border-radius: 10px;
-            padding: 9px 14px;
+            border-radius: 12px;
+            padding: 10px 16px;
             margin-bottom: 18px;
             font-size: 12.5px;
             color: #1e3a8a;
@@ -126,11 +126,25 @@
         .ticker-badge {
             background: #1d63dc;
             color: #ffffff;
-            font-size: 11px;
+            font-size: 10.5px;
             font-weight: 700;
+            letter-spacing: 0.4px;
             padding: 3px 9px;
             border-radius: 999px;
             white-space: nowrap;
+        }
+
+        .dash-3col {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 20px;
+        }
+
+        .dash-2col {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 18px;
         }
 
         /* AI CAREER ASSISTANT BOT WIDGET */
@@ -163,12 +177,12 @@
             position: fixed;
             right: 24px;
             bottom: 84px;
-            width: 370px;
+            width: 390px;
             max-width: calc(100vw - 32px);
             background: #ffffff;
             border: 1px solid #cbd5e1;
             border-radius: 16px;
-            box-shadow: 0 22px 50px rgba(15, 23, 42, 0.22);
+            box-shadow: 0 22px 50px rgba(15, 23, 42, 0.24);
             z-index: 995;
             overflow: hidden;
             flex-direction: column;
@@ -181,14 +195,14 @@
         .ai-bot-header {
             background: linear-gradient(135deg, #0d3b8e 0%, #1d63dc 100%);
             color: #ffffff;
-            padding: 13px 16px;
+            padding: 14px 16px;
             display: flex;
             align-items: center;
             justify-content: space-between;
         }
 
         .ai-bot-header h4 {
-            font-size: 14px;
+            font-size: 14.5px;
             font-weight: 700;
         }
 
@@ -201,9 +215,9 @@
             background: rgba(255, 255, 255, 0.16);
             border: none;
             color: #ffffff;
-            width: 26px;
-            height: 26px;
-            border-radius: 7px;
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
             font-size: 16px;
             cursor: pointer;
         }
@@ -230,7 +244,7 @@
 
         .ai-bot-messages {
             padding: 12px 14px;
-            height: 270px;
+            height: 285px;
             overflow-y: auto;
             display: flex;
             flex-direction: column;
@@ -240,7 +254,7 @@
 
         .bot-msg {
             max-width: 88%;
-            padding: 9px 12px;
+            padding: 10px 12px;
             border-radius: 12px;
             font-size: 12.5px;
             line-height: 1.5;
@@ -288,6 +302,12 @@
             font-weight: 600;
             cursor: pointer;
         }
+
+        @media (max-width: 1024px) {
+            .dash-3col, .dash-2col {
+                grid-template-columns: 1fr;
+            }
+        }
     </style>
 </head>
 <body>
@@ -296,7 +316,7 @@
         <div class="splash-logo-wrap">
             <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Alva's College Logo">
         </div>
-        <h1 class="splash-title">Welcome, {{ full_name }}</h1>
+        <h1 class="splash-title">Welcome, {{ full_name }} ✨</h1>
         <p class="splash-subtitle">
             Welcome to Alva's College Student Career Portal &mdash; AI-Powered Placement &amp; Skill Matching. Skills Today. Better Tomorrow.
         </p>
@@ -333,9 +353,9 @@
             <li><a href="{{ url_for('auth.logout') }}">🚪 Logout</a></li>
         </ul>
         <div class="sidebar-footer-card">
-            <p style="font-weight: 600; margin-bottom: 3px;">Your Career Our Support</p>
-            <p style="font-size: 11px; color: #cbd5e1; margin-bottom: 8px;">Get guidance & resources</p>
-            <a href="{{ url_for('jobs.find_jobs') }}" class="btn btn-primary" style="width: 100%; justify-content: center; font-size: 11.5px; padding: 7px; background: white; color: #1e3a8a;">Explore Jobs &rarr;</a>
+            <p style="font-weight: 700; margin-bottom: 3px;">🎓 Your Career Our Support</p>
+            <p style="font-size: 11px; color: #dbeafe; margin-bottom: 10px;">Placement guidance &amp; live roles</p>
+            <a href="{{ url_for('jobs.find_jobs') }}" class="btn btn-primary" style="width: 100%; justify-content: center; font-size: 11.5px; padding: 8px; background: #ffffff; color: #0d3b8e;">Explore Jobs &rarr;</a>
         </div>
     </div>
 
@@ -343,12 +363,12 @@
         <div class="topbar">
             <div class="topbar-college">
                 <div class="college-titles">
-                    <h2>Alva's College, Moodubidire</h2>
-                    <span>Student Career & Placement Support</span>
+                    <h2>🏛️ Alva's College, Moodubidire</h2>
+                    <span>Student Career &amp; Placement Support</span>
                 </div>
             </div>
             <form class="search-bar" method="GET" action="{{ url_for('jobs.find_jobs') }}">
-                <input type="text" name="q" placeholder="Search jobs, companies, skills...">
+                <input type="text" name="q" placeholder="🔍 Search jobs, companies, skills...">
             </form>
             <div class="user-profile-badge">
                 <img src="{{ avatar_url if avatar_url else 'https://ui-avatars.com/api/?name=' + (full_name | urlencode) + '&background=1d63dc&color=fff&size=128' }}" alt="{{ full_name }}">
@@ -362,8 +382,8 @@
         <div class="content-area">
             <div class="placement-ticker">
                 <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-                    <span class="ticker-badge">OFFICIAL PORTAL</span>
-                    <span>Keep your resume updated for campus &amp; off-campus placement drives. Need help? Click <strong>Ask Alva AI</strong> anytime.</span>
+                    <span class="ticker-badge">📢 CAMPUS PLACEMENT PORTAL</span>
+                    <span>Keep your resume updated for campus &amp; off-campus drives. Need guidance? Click <strong>Ask Alva AI</strong> anytime.</span>
                 </div>
                 <a href="{{ url_for('jobs.recommended_jobs') }}" style="color:#1d4ed8; font-weight:700; text-decoration:none; white-space:nowrap;">Matched Roles &rarr;</a>
             </div>
@@ -371,9 +391,9 @@
             <div class="hero-banner">
                 <div>
                     <h1>Welcome, {{ full_name }} 👋</h1>
-                    <p>Upload your resume to extract skills, analyze gaps, and get matched with live roles.</p>
+                    <p>Upload your resume to extract skills, analyze gaps, and get matched with live roles tailored for Alva's College students.</p>
                     <div class="hero-actions">
-                        <a href="{{ url_for('resume.upload_resume') }}" class="btn btn-primary" style="background: white; color: #0b1f3f;">📁 Upload Resume</a>
+                        <a href="{{ url_for('resume.upload_resume') }}" class="btn btn-primary" style="background: #ffffff; color: #061a44;">📁 Upload Resume</a>
                         <a href="{{ url_for('jobs.find_jobs') }}" class="btn btn-outline">💼 Find Jobs</a>
                     </div>
                 </div>
@@ -384,7 +404,7 @@
                     <div class="stat-info">
                         <h3>{{ recommended_count }}</h3>
                         <p>Recommended Jobs</p>
-                        <small style="color: #16a34a; font-size: 11px; font-weight: 600;">Live matched roles</small>
+                        <small style="color: #15803d; font-size: 11px; font-weight: 600;">✅ Live matched roles</small>
                     </div>
                     <div class="stat-icon" style="background: #eff6ff; color: #2563eb;">💼</div>
                 </div>
@@ -392,7 +412,7 @@
                     <div class="stat-info">
                         <h3>{{ applied_count }}</h3>
                         <p>Applied Jobs</p>
-                        <small style="color: #16a34a; font-size: 11px; font-weight: 600;">Tracked applications</small>
+                        <small style="color: #15803d; font-size: 11px; font-weight: 600;">🚀 Tracked applications</small>
                     </div>
                     <div class="stat-icon" style="background: #f0fdf4; color: #16a34a;">🚀</div>
                 </div>
@@ -400,7 +420,7 @@
                     <div class="stat-info">
                         <h3>{{ saved_count }}</h3>
                         <p>Saved Jobs</p>
-                        <small style="color: #16a34a; font-size: 11px; font-weight: 600;">Bookmarked roles</small>
+                        <small style="color: #15803d; font-size: 11px; font-weight: 600;">❤️ Bookmarked roles</small>
                     </div>
                     <div class="stat-icon" style="background: #fef2f2; color: #dc2626;">❤️</div>
                 </div>
@@ -408,65 +428,65 @@
                     <div class="stat-info">
                         <h3>{{ best_match_score }}%</h3>
                         <p>Best Match Score</p>
-                        <small style="color: #16a34a; font-size: 11px; font-weight: 600;">Skill alignment</small>
+                        <small style="color: #15803d; font-size: 11px; font-weight: 600;">⚡ Skill alignment</small>
                     </div>
                     <div class="stat-icon" style="background: #fffbeb; color: #d97706;">⚡</div>
                 </div>
             </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; margin-bottom: 20px;">
+            <div class="dash-3col">
                 <div class="card" style="margin-bottom: 0;">
-                    <div class="card-header" style="margin-bottom: 10px;">
-                        <h3 style="font-size: 15px;">My Resume</h3>
-                        <a href="{{ url_for('resume.upload_resume') }}" style="font-size: 11.5px; color: #2563eb; text-decoration: none; font-weight: 600;">Update</a>
+                    <div class="card-header">
+                        <h3>📄 My Resume</h3>
+                        <a href="{{ url_for('resume.upload_resume') }}" style="font-size: 12px; color: #2563eb; text-decoration: none; font-weight: 700;">Update &rarr;</a>
                     </div>
                     {% if resume_filename %}
-                        <div style="background: #f8fafc; padding: 10px; border-radius: 8px; display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
-                            <div style="background: #fee2e2; color: #dc2626; padding: 8px; border-radius: 6px; font-weight: bold; font-size: 11px;">FILE</div>
+                        <div style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 11px; border-radius: 10px; display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+                            <div style="background: #dbeafe; color: #1d4ed8; padding: 8px 9px; border-radius: 8px; font-weight: 800; font-size: 11px;">CV</div>
                             <div style="overflow: hidden;">
-                                <h4 style="font-size: 13px; color: #0b1f3f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ resume_filename }}</h4>
+                                <h4 style="font-size: 13px; color: #0f172a; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ resume_filename }}</h4>
                                 <small style="color: #64748b; font-size: 11px;">Uploaded on {{ upload_date }}</small>
                             </div>
-                            <span style="margin-left: auto; background: #dcfce7; color: #16a34a; font-size: 10.5px; padding: 2px 6px; border-radius: 20px; font-weight: 600;">Processed</span>
+                            <span style="margin-left: auto; background: #dcfce7; color: #15803d; font-size: 10.5px; padding: 3px 8px; border-radius: 999px; font-weight: 700;">Processed</span>
                         </div>
-                        <div style="display: flex; justify-content: space-between; font-size: 11px; color: #64748b; text-align: center;">
-                            <div>✅ Text Extracted</div>
-                            <div>✅ Skills Identified</div>
-                            <div>✅ Ready</div>
+                        <div style="display: flex; justify-content: space-between; font-size: 11px; color: #475569; font-weight: 600;">
+                            <div>✅ Text Parsed</div>
+                            <div>✅ Skills Mapped</div>
+                            <div>✅ Match Ready</div>
                         </div>
                     {% else %}
-                        <div style="text-align: center; padding: 15px 0;">
-                            <p style="font-size: 12px; color: #64748b; margin-bottom: 10px;">No resume uploaded yet.</p>
-                            <a href="{{ url_for('resume.upload_resume') }}" class="btn btn-primary" style="font-size: 11.5px; padding: 6px 12px;">Upload Now &rarr;</a>
+                        <div style="text-align: center; padding: 16px 0;">
+                            <p style="font-size: 12.5px; color: #64748b; margin-bottom: 12px;">No resume uploaded yet.</p>
+                            <a href="{{ url_for('resume.upload_resume') }}" class="btn btn-primary" style="font-size: 12px; padding: 7px 14px;">Upload Now &rarr;</a>
                         </div>
                     {% endif %}
                 </div>
 
                 <div class="card" style="margin-bottom: 0;">
-                    <div class="card-header" style="margin-bottom: 10px;">
-                        <h3 style="font-size: 15px;">Extracted Skills</h3>
-                        <a href="{{ url_for('resume.upload_resume') }}" style="font-size: 11.5px; color: #2563eb; text-decoration: none; font-weight: 600;">Edit</a>
+                    <div class="card-header">
+                        <h3>🧠 Extracted Skills</h3>
+                        <a href="{{ url_for('resume.upload_resume') }}" style="font-size: 12px; color: #2563eb; text-decoration: none; font-weight: 700;">Edit &rarr;</a>
                     </div>
                     <div>
                         {% if skills_list %}
                             {% for skill in skills_list %}
-                                <span class="skill-badge" style="font-size: 11.5px; padding: 3px 9px;">{{ skill }}</span>
+                                <span class="skill-badge">{{ skill }}</span>
                             {% endfor %}
                         {% else %}
-                            <p style="font-size: 12px; color: #64748b; text-align: center; padding: 12px 0;">Upload your resume to extract skills automatically.</p>
+                            <p style="font-size: 12.5px; color: #64748b; text-align: center; padding: 14px 0;">Upload your resume to extract skills automatically.</p>
                         {% endif %}
                     </div>
                 </div>
 
                 <div class="card" style="margin-bottom: 0;">
-                    <div class="card-header" style="margin-bottom: 8px;">
-                        <h3 style="font-size: 15px;">Resume Strength</h3>
+                    <div class="card-header">
+                        <h3>📈 Resume Strength</h3>
                     </div>
-                    <div style="display: flex; align-items: center; gap: 12px;">
-                        <div class="strength-ring" data-score="{{ strength_score | default(20) }}" style="position: relative; width: 64px; height: 64px; border-radius: 50%; background: #e2e8f0; display: flex; align-items: center; justify-content: center;">
-                            <div style="width: 50px; height: 50px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 13px; color: #0b1f3f;">{{ strength_score | default(20) }}%</div>
+                    <div style="display: flex; align-items: center; gap: 14px;">
+                        <div class="strength-ring" data-score="{{ strength_score | default(20) }}" style="position: relative; width: 66px; height: 66px; min-width: 66px; border-radius: 50%; background: #e2e8f0; display: flex; align-items: center; justify-content: center;">
+                            <div style="width: 52px; height: 52px; background: #ffffff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; color: #0f172a;">{{ strength_score | default(20) }}%</div>
                         </div>
-                        <ul style="list-style: none; font-size: 11px; color: #475569; line-height: 1.5;">
+                        <ul style="list-style: none; font-size: 11.5px; color: #475569; line-height: 1.55;">
                             {% for tip in strength_tips %}
                                 <li>✅ {{ tip }}</li>
                             {% endfor %}
@@ -475,27 +495,29 @@
                 </div>
             </div>
 
-            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 18px;">
+            <div class="dash-2col">
                 <div class="card">
                     <div class="card-header">
-                        <h3>Top Recommended Jobs</h3>
-                        <a href="{{ url_for('jobs.find_jobs') }}" style="font-size: 12px; color: #2563eb; text-decoration: none; font-weight: 600;">View All Jobs &rarr;</a>
+                        <h3>⭐ Top Recommended Jobs</h3>
+                        <a href="{{ url_for('jobs.find_jobs') }}" style="font-size: 12px; color: #2563eb; text-decoration: none; font-weight: 700;">View All Jobs &rarr;</a>
                     </div>
                     <div>
                         {% for job in top_jobs %}
                             <div class="job-item">
                                 <div class="job-details">
                                     <h4>{{ job.title }}</h4>
-                                    <p>{{ job.company }} • {{ job.location }} • {{ job.job_type }}</p>
-                                    <div style="margin-top: 5px;">
+                                    <p>🏢 {{ job.company }} • 📍 {{ job.location }} • 🕒 {{ job.job_type }}</p>
+                                    <div style="margin-top: 6px;">
                                         {% for skill in job.skills[:4] %}
-                                            <span class="skill-badge" style="font-size: 10.5px; padding: 2px 6px;">{{ skill }}</span>
+                                            <span class="skill-badge" style="font-size: 11px; padding: 2px 8px;">{{ skill }}</span>
                                         {% endfor %}
                                     </div>
                                 </div>
                                 <div style="text-align: right;">
-                                    <span class="match-badge" style="display: block; margin-bottom: 6px;">{{ job.match_score }}% Match</span>
-                                    <a href="{{ url_for('jobs.find_jobs', q=job.title) }}" class="btn btn-primary" style="padding: 5px 12px; font-size: 11.5px;">View & Apply</a>
+                                    <span class="match-badge" style="display: inline-block; margin-bottom: 8px;">{{ job.match_score }}% Match</span>
+                                    <div>
+                                        <a href="{{ url_for('jobs.find_jobs', q=job.title) }}" class="btn btn-primary" style="padding: 6px 13px; font-size: 12px;">View &amp; Apply &rarr;</a>
+                                    </div>
                                 </div>
                             </div>
                         {% endfor %}
@@ -505,9 +527,9 @@
                 <div>
                     <div class="card">
                         <div class="card-header">
-                            <h3>Recent Activity</h3>
+                            <h3>🕒 Recent Activity</h3>
                         </div>
-                        <ul style="list-style: none; font-size: 12px; color: #475569; line-height: 2.2;">
+                        <ul style="list-style: none; font-size: 12.5px; color: #334155; line-height: 2.1;">
                             <li>📄 <b>Resume status</b><br><small style="color: #64748b;">{{ resume_filename if resume_filename else 'No resume uploaded yet' }}</small></li>
                             <li>🤖 <b>Best job match</b><br><small style="color: #64748b;">{{ best_match_score }}% alignment</small></li>
                             <li>🚀 <b>Tracked actions</b><br><small style="color: #64748b;">{{ applied_count }} applied • {{ saved_count }} saved</small></li>
@@ -515,9 +537,9 @@
                     </div>
 
                     <div class="card" style="background: linear-gradient(135deg, #eff6ff, #dbeafe); border: 1px solid #bfdbfe;">
-                        <h3 style="font-size: 14px; color: #1e3a8a; margin-bottom: 5px;">Get Career Guidance</h3>
-                        <p style="font-size: 11.5px; color: #1e40af; margin-bottom: 10px;">Explore resume tips and placement resources.</p>
-                        <a href="{{ url_for('profile.career_resources') }}" class="btn btn-primary" style="font-size: 11.5px; padding: 7px 12px;">Career Resources &rarr;</a>
+                        <h3 style="font-size: 14.5px; color: #1e3a8a; font-weight: 700; margin-bottom: 6px;">📚 Get Career Guidance</h3>
+                        <p style="font-size: 12px; color: #1e40af; margin-bottom: 12px; line-height: 1.45;">Explore resume tips, interview prep, and placement resources.</p>
+                        <a href="{{ url_for('profile.career_resources') }}" class="btn btn-primary" style="font-size: 12px; padding: 7px 14px;">Career Resources &rarr;</a>
                     </div>
                 </div>
             </div>
@@ -533,30 +555,32 @@
     <div class="ai-bot-drawer" id="aiBotDrawer">
         <div class="ai-bot-header">
             <div>
-                <h4>Alva AI Career Assistant</h4>
-                <small>Placement, Resume &amp; Skill Guidance</small>
+                <h4>🤖 Alva AI Career Assistant</h4>
+                <small>Jobs, Placements, Resumes &amp; Interviews</small>
             </div>
             <button type="button" class="ai-bot-close" onclick="toggleAiBot()">&times;</button>
         </div>
 
         <div class="ai-bot-chips">
-            <button type="button" class="ai-chip" onclick="sendQuickPrompt('Analyze my skill gap')">Skill Gap</button>
-            <button type="button" class="ai-chip" onclick="sendQuickPrompt('How do I improve my resume strength?')">Resume Tips</button>
-            <button type="button" class="ai-chip" onclick="sendQuickPrompt('How should I prepare for placement interviews?')">Interview Prep</button>
-            <button type="button" class="ai-chip" onclick="sendQuickPrompt('How do I use this portal?')">Portal Guide</button>
+            <button type="button" class="ai-chip" onclick="sendQuickPrompt('Analyze my skill gap')">🎯 Skill Gap</button>
+            <button type="button" class="ai-chip" onclick="sendQuickPrompt('How do I improve my resume strength?')">📄 Resume Tips</button>
+            <button type="button" class="ai-chip" onclick="sendQuickPrompt('How should I prepare for placement interviews?')">🎤 Interview Prep</button>
+            <button type="button" class="ai-chip" onclick="sendQuickPrompt('What jobs match my profile best?')">💼 Job Matches</button>
         </div>
 
         <div class="ai-bot-messages" id="aiBotMessages">
-            <div class="bot-msg ai">Hi {{ full_name }}! Ask me anything about your skill gaps, resume strength, job matches, interview prep, or how to use Alva's Career Portal.</div>
+            <div class="bot-msg ai">👋 Hi {{ full_name }}! Ask me anything about placements, jobs, skills, resumes, projects, or interviews.</div>
         </div>
 
         <form class="ai-bot-input-row" onsubmit="handleAiBotSubmit(event)">
-            <input type="text" id="aiBotInput" placeholder="Ask a career or portal question..." autocomplete="off" required>
+            <input type="text" id="aiBotInput" placeholder="Ask any job or placement question..." autocomplete="off" required>
             <button type="submit">Send</button>
         </form>
     </div>
 
     <script>
+    const chatHistory = [];
+
     function dismissWelcomeSplash() {
         const splash = document.getElementById("welcomeSplash");
         if (splash) {
@@ -571,8 +595,6 @@
             const pct = Math.max(0, Math.min(100, Number(ring.dataset.score) || 0));
             ring.style.background = `conic-gradient(#16a34a 0% ${pct}%, #e2e8f0 ${pct}% 100%)`;
         }
-
-        // Auto-dismiss welcome splash after ~2.5 seconds
         setTimeout(dismissWelcomeSplash, 2500);
     })();
 
@@ -619,7 +641,7 @@
         const thinkingEl = document.createElement("div");
         thinkingEl.className = "bot-msg ai";
         thinkingEl.id = thinkingId;
-        thinkingEl.textContent = "Thinking...";
+        thinkingEl.textContent = "💭 Thinking...";
         box?.appendChild(thinkingEl);
         if (box) box.scrollTop = box.scrollHeight;
 
@@ -627,14 +649,20 @@
             const res = await fetch("{{ url_for('career_bot') }}", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ message: msg })
+                body: JSON.stringify({
+                    message: msg,
+                    history: chatHistory
+                })
             });
             const data = await res.json();
             document.getElementById(thinkingId)?.remove();
-            appendBotMessage(data.reply || "I'm ready to help with your career and placement questions.", "ai");
+            const replyText = data.reply || "I'm ready to help with your career and placement questions.";
+            appendBotMessage(replyText, "ai");
+            chatHistory.push({ role: "user", content: msg });
+            chatHistory.push({ role: "assistant", content: replyText });
         } catch (err) {
             document.getElementById(thinkingId)?.remove();
-            appendBotMessage("Could not reach Alva AI right now. Please try again in a moment.", "ai");
+            appendBotMessage("⚠️ Could not reach Alva AI right now. Please try again in a moment.", "ai");
         }
     }
     </script>
