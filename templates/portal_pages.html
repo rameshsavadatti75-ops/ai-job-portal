@@ -452,13 +452,13 @@
 
     <div id="helpMeta"
          data-student-name="{{ full_name | e }}"
-         data-course-info="{{ (course_info or \"Alva's College Student\") | e }}"
+         data-course-info="{{ course_info | e }}"
          style="display:none;"></div>
 
     <script>
         const helpMetaEl = document.getElementById("helpMeta");
-        const HELP_STUDENT_NAME = helpMetaEl ? helpMetaEl.dataset.studentName : "Student";
-        const HELP_COURSE_INFO = helpMetaEl ? helpMetaEl.dataset.courseInfo : "Alva's College Student";
+        const HELP_STUDENT_NAME = (helpMetaEl && helpMetaEl.dataset.studentName) || "Student";
+        const HELP_COURSE_INFO = (helpMetaEl && helpMetaEl.dataset.courseInfo) || "Alva's College Student";
 
         function filterResourceCards(category, btnEl) {
             document.querySelectorAll(".res-tab-btn").forEach(b => b.classList.remove("active"));
