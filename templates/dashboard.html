@@ -338,7 +338,6 @@
             <li class="menu-category">Job Opportunities</li>
             <li><a href="{{ url_for('jobs.find_jobs') }}">💼 Find Jobs</a></li>
             <li><a href="{{ url_for('jobs.recommended_jobs') }}">✨ Recommended Jobs</a></li>
-            <li><a href="{{ url_for('jobs.applied_jobs') }}">🚀 Applied Jobs</a></li>
             <li><a href="{{ url_for('jobs.saved_jobs') }}">❤️ Saved Jobs</a></li>
 
             <li class="menu-category">Resume Management</li>
@@ -410,11 +409,11 @@
                 </div>
                 <div class="stat-card">
                     <div class="stat-info">
-                        <h3>{{ applied_count }}</h3>
-                        <p>Applied Jobs</p>
-                        <small style="color: #15803d; font-size: 11px; font-weight: 600;">🚀 Tracked applications</small>
+                        <h3>{{ high_match_count }}</h3>
+                        <p>High-Match Roles (60%+)</p>
+                        <small style="color: #15803d; font-size: 11px; font-weight: 600;">🎯 Strong skill fit</small>
                     </div>
-                    <div class="stat-icon" style="background: #f0fdf4; color: #16a34a;">🚀</div>
+                    <div class="stat-icon" style="background: #f0fdf4; color: #16a34a;">🎯</div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-info">
@@ -516,7 +515,7 @@
                                 <div style="text-align: right;">
                                     <span class="match-badge" style="display: inline-block; margin-bottom: 8px;">{{ job.match_score }}% Match</span>
                                     <div>
-                                        <a href="{{ url_for('jobs.find_jobs', q=job.title) }}" class="btn btn-primary" style="padding: 6px 13px; font-size: 12px;">View &amp; Apply &rarr;</a>
+                                        <a href="{{ url_for('jobs.find_jobs', q=job.title) }}" class="btn btn-primary" style="padding: 6px 13px; font-size: 12px;">Explore Role &rarr;</a>
                                     </div>
                                 </div>
                             </div>
@@ -531,8 +530,8 @@
                         </div>
                         <ul style="list-style: none; font-size: 12.5px; color: #334155; line-height: 2.1;">
                             <li>📄 <b>Resume status</b><br><small style="color: #64748b;">{{ resume_filename if resume_filename else 'No resume uploaded yet' }}</small></li>
-                            <li>🤖 <b>Best job match</b><br><small style="color: #64748b;">{{ best_match_score }}% alignment</small></li>
-                            <li>🚀 <b>Tracked actions</b><br><small style="color: #64748b;">{{ applied_count }} applied • {{ saved_count }} saved</small></li>
+                            <li>🤖 <b>Best job match</b><br><small style="color: #64748b;">{{ best_match_score }}% alignment ({{ high_match_count }} roles at 60%+)</small></li>
+                            <li>❤️ <b>Saved roles</b><br><small style="color: #64748b;">{{ saved_count }} bookmarked jobs</small></li>
                         </ul>
                     </div>
 

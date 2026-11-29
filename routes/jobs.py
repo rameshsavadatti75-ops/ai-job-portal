@@ -225,75 +225,14 @@ def saved_jobs():
 def post_job():
     if "user_id" not in session:
         return redirect(url_for("auth.login"))
-
-    user_id = session["user_id"]
-    error = None
-    success = None
-
-    if request.method == "POST":
-        title = (request.form.get("title") or "").strip()
-        company = (request.form.get("company") or "").strip()
-        location = (request.form.get("location") or "").strip()
-        job_type = (request.form.get("job_type") or "Full Time").strip()
-        package_lpa = (request.form.get("package_lpa") or "").strip()
-        skills = (request.form.get("skills") or "").strip()
-        apply_url = (request.form.get("apply_url") or "#").strip()
-        description = (request.form.get("description") or "").strip()
-
-        if not title or not company or not location or not skills:
-            error = "Job Title, Company, Location, and Required Skills are required."
-        else:
-            conn = get_db_connection()
-            cursor = conn.cursor()
-            try:
-                cursor.execute(
-                    """
-                    INSERT INTO jobs (posted_by, title, company, location, job_type, package_lpa, skills, apply_url, description)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    """,
-                    (user_id, title, company, location, job_type, package_lpa, skills, apply_url, description)
-                )
-                conn.commit()
-                success = f"Published '{title}' at {company} to live campus job listings!"
-            finally:
-                cursor.close()
-                conn.close()
-
-    conn = get_db_connection()
-    cursor = conn.cursor()
-    try:
-        cursor.execute("SELECT * FROM jobs ORDER BY created_at DESC, id DESC")
-        posted_jobs = cursor.fetchall()
-    finally:
-        cursor.close()
-        conn.close()
-
-    return render_template(
-        "post_job.html",
-        full_name=session.get("full_name", "Student"),
-        avatar_url=session.get("avatar_url", ""),
-        course_info=session.get("course_info", DEFAULT_COURSE_INFO),
-        posted_jobs=posted_jobs,
-        error=error,
-        success=success
-    )
+    return redirect(url_for("jobs.find_jobs"))
 
 
 @jobs_bp.route("/jobs/delete/<int:job_id>", methods=["POST"])
 def delete_job(job_id):
     if "user_id" not in session:
         return redirect(url_for("auth.login"))
-
-    conn = get_db_connection()
-    cursor = conn.cursor()
-    try:
-        cursor.execute("DELETE FROM jobs WHERE id = ?", (job_id,))
-        conn.commit()
-    finally:
-        cursor.close()
-        conn.close()
-
-    return redirect(url_for("jobs.post_job"))
+    return redirect(url_for("jobs.find_jobs"))
 
 
 def _insert_saved_if_missing(conn, cursor, params):

@@ -90,7 +90,6 @@
             <li class="{% if page_title == 'Find Jobs' %}active{% endif %}"><a href="{{ url_for('jobs.find_jobs') }}">💼 Find Jobs</a></li>
             <li class="{% if page_title == 'Recommended Jobs' %}active{% endif %}"><a href="{{ url_for('jobs.recommended_jobs') }}">✨ Recommended Jobs</a></li>
             <li class="{% if page_title == 'Saved Jobs' %}active{% endif %}"><a href="{{ url_for('jobs.saved_jobs') }}">❤️ Saved Jobs</a></li>
-            <li><a href="{{ url_for('jobs.post_job') }}">➕ Post Campus Drive</a></li>
 
             <li class="menu-category">Resume Management</li>
             <li><a href="{{ url_for('profile.view_profile') }}">📄 My Resume</a></li>
@@ -176,7 +175,7 @@
             <div class="card">
                 <div class="card-header">
                     <h3>📌 {{ page_title }} ({{ jobs|length }})</h3>
-                    <a href="{{ url_for('jobs.post_job') }}" style="font-size: 12px; color: #2563eb; text-decoration: none; font-weight: 700;">+ Post Campus Opening</a>
+                    <a href="{{ url_for('jobs.recommended_jobs') }}" style="font-size: 12px; color: #2563eb; text-decoration: none; font-weight: 700;">View Recommended &rarr;</a>
                 </div>
                 {% if jobs %}
                     {% for job in jobs %}
