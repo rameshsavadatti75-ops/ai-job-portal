@@ -2,8 +2,91 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Upload Resume - Alva's College Career Portal</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .upload-grid {
+            display: grid;
+            grid-template-columns: 1.35fr 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+        .dropzone-box {
+            border: 2px dashed #93c5fd;
+            background: #f8fafc;
+            border-radius: 14px;
+            padding: 24px 18px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            margin-bottom: 14px;
+        }
+        .dropzone-box:hover,
+        .dropzone-box.dragover {
+            background: #eff6ff;
+            border-color: #1d63dc;
+        }
+        .dropzone-box input[type="file"] {
+            display: none;
+        }
+        .file-preview-bar {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 10px;
+            padding: 10px 14px;
+            margin-bottom: 14px;
+            font-size: 12.5px;
+            color: #1e3a8a;
+        }
+        .file-preview-bar.show {
+            display: flex;
+        }
+        .tips-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            font-size: 12.5px;
+            color: #334155;
+            line-height: 1.45;
+        }
+        .tips-list li {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 9px 12px;
+        }
+        .clickable-skill {
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .clickable-skill:hover {
+            background: #1d63dc;
+            color: #ffffff;
+            border-color: #1d63dc;
+        }
+        .gap-badge {
+            display: inline-block;
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fde68a;
+            padding: 4px 11px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 600;
+            margin: 3px;
+        }
+        @media (max-width: 1024px) {
+            .upload-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 </head>
 <body>
     <div class="sidebar">
@@ -18,7 +101,6 @@
             <li class="menu-category">Job Opportunities</li>
             <li><a href="{{ url_for('jobs.find_jobs') }}">💼 Find Jobs</a></li>
             <li><a href="{{ url_for('jobs.recommended_jobs') }}">✨ Recommended Jobs</a></li>
-            <li><a href="{{ url_for('jobs.applied_jobs') }}">🚀 Applied Jobs</a></li>
             <li><a href="{{ url_for('jobs.saved_jobs') }}">❤️ Saved Jobs</a></li>
 
             <li class="menu-category">Resume Management</li>
@@ -32,24 +114,29 @@
             <li><a href="{{ url_for('profile.help_support') }}">❓ Help & Support</a></li>
             <li><a href="{{ url_for('auth.logout') }}">🚪 Logout</a></li>
         </ul>
+        <div class="sidebar-footer-card">
+            <p style="font-weight: 700; margin-bottom: 3px;">🎓 Smart Skill Matching</p>
+            <p style="font-size: 11px; color: #dbeafe; margin-bottom: 10px;">Fresh resume = fresh match %</p>
+            <a href="{{ url_for('jobs.recommended_jobs') }}" class="btn btn-primary" style="width: 100%; justify-content: center; font-size: 11.5px; padding: 8px; background: #ffffff; color: #0d3b8e;">View Matched Jobs &rarr;</a>
+        </div>
     </div>
 
     <div class="main-wrapper">
         <div class="topbar">
             <div class="topbar-college">
                 <div class="college-titles">
-                    <h2>Alva's College, Moodubidire</h2>
-                    <span>Student Career & Placement Support</span>
+                    <h2>🏛️ Alva's College, Moodubidire</h2>
+                    <span>Student Career &amp; Placement Support</span>
                 </div>
             </div>
             <form class="search-bar" method="GET" action="{{ url_for('jobs.find_jobs') }}">
-                <input type="text" name="q" placeholder="Search jobs, companies, skills...">
+                <input type="text" name="q" placeholder="🔍 Search jobs, companies, skills...">
             </form>
             <div class="user-profile-badge">
-                <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80" alt="User">
+                <img src="{{ avatar_url if avatar_url else 'https://ui-avatars.com/api/?name=' + (full_name | urlencode) + '&background=1d63dc&color=fff&size=128' }}" alt="{{ full_name }}">
                 <div class="user-info">
                     <span>{{ full_name }}</span>
-                    <small>BCA - 6th Semester Student</small>
+                    <small>{{ course_info or "Alva's College Student" }}</small>
                 </div>
             </div>
         </div>
@@ -57,48 +144,164 @@
         <div class="content-area">
             <div class="hero-banner">
                 <div>
-                    <h1>Upload / Update Resume</h1>
-                    <p>Upload your PDF or DOCX resume to extract skills and calculate live job match scores.</p>
+                    <h1>📁 Upload / Update Resume</h1>
+                    <p>Upload your PDF or DOCX resume to extract technical skills, spot skill gaps, and refresh live job match scores.</p>
+                    <div class="hero-actions">
+                        <a href="{{ url_for('jobs.recommended_jobs') }}" class="btn btn-primary" style="background: #ffffff; color: #061a44;">✨ View Recommended Jobs</a>
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-outline">📊 Back to Dashboard</a>
+                    </div>
                 </div>
             </div>
 
-            <div class="card" style="max-width: 680px;">
-                <div class="card-header">
-                    <h3>Select Resume File (.PDF or .DOCX)</h3>
-                    <a href="{{ url_for('dashboard') }}" style="font-size: 12px; color: #2563eb; text-decoration: none; font-weight: 600;">Back to Dashboard</a>
-                </div>
+            <div class="upload-grid">
+                <div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>📤 Select Resume File (.PDF or .DOCX)</h3>
+                            <a href="{{ url_for('profile.view_profile') }}" style="font-size: 12px; color: #2563eb; text-decoration: none; font-weight: 700;">View Profile &rarr;</a>
+                        </div>
 
-                {% if error %}
-                    <div style="background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 14px;">
-                        {{ error }}
-                    </div>
-                {% endif %}
+                        {% if error %}
+                            <div style="background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; padding: 11px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; margin-bottom: 14px;">
+                                ⚠️ {{ error }}
+                            </div>
+                        {% endif %}
 
-                {% if success %}
-                    <div style="background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 14px;">
-                        {{ success }}
-                    </div>
-                {% endif %}
+                        {% if success %}
+                            <div style="background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; padding: 11px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; margin-bottom: 14px;">
+                                ✅ {{ success }}
+                            </div>
+                        {% endif %}
 
-                <form method="POST" action="{{ url_for('resume.upload_resume') }}" enctype="multipart/form-data">
-                    <input type="file" name="resume_file" accept=".pdf,.docx" required style="display: block; width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; margin-bottom: 14px; background: #f8fafc;">
-                    <button type="submit" class="btn btn-primary">Parse &amp; Save Resume</button>
-                </form>
+                        <form id="resumeUploadForm" method="POST" action="{{ url_for('resume.upload_resume') }}" enctype="multipart/form-data">
+                            <label for="resumeFileInput" class="dropzone-box" id="resumeDropzone">
+                                <div style="font-size: 28px; margin-bottom: 6px;">📄</div>
+                                <div style="font-size: 14px; font-weight: 700; color: #0f172a;">Click to choose or drag &amp; drop your resume here</div>
+                                <div style="font-size: 12px; color: #64748b; margin-top: 4px;">Supported formats: <strong>.PDF</strong> and <strong>.DOCX</strong></div>
+                                <input type="file" id="resumeFileInput" name="resume_file" accept=".pdf,.docx" required>
+                            </label>
 
-                {% if latest_filename %}
-                    <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #e2e8f0;">
-                        <h4 style="font-size: 14px; margin-bottom: 6px;">Current Saved Resume: {{ latest_filename }}</h4>
-                        {% if latest_skills %}
-                            {% for s in latest_skills %}
-                                <span class="skill-badge">{{ s }}</span>
-                            {% endfor %}
-                        {% else %}
-                            <p style="font-size: 12px; color: #64748b;">No skills extracted yet.</p>
+                            <div class="file-preview-bar" id="filePreviewBar">
+                                <span id="filePreviewText">Selected file</span>
+                                <button type="button" onclick="clearSelectedFile()" style="border:none; background:#dbeafe; color:#1e3a8a; padding:4px 10px; border-radius:7px; font-size:11.5px; font-weight:700; cursor:pointer;">Clear</button>
+                            </div>
+
+                            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                                <button type="submit" id="parseSubmitBtn" class="btn btn-primary">⚡ Parse &amp; Save Resume</button>
+                                <a href="{{ url_for('jobs.find_jobs') }}" class="btn" style="background: #f1f5f9; color: #0f172a;">💼 Browse All Jobs</a>
+                            </div>
+                        </form>
+
+                        {% if latest_filename %}
+                            <div style="margin-top: 22px; padding-top: 18px; border-top: 1px solid #e2e8f0;">
+                                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                                    <h4 style="font-size: 14px; font-weight: 800; color: #0f172a;">📎 Current Saved Resume: {{ latest_filename }}</h4>
+                                    <span class="match-badge">Uploaded {{ upload_date }}</span>
+                                </div>
+                                {% if latest_skills %}
+                                    <p style="font-size: 12px; color: #475569; margin-bottom: 8px;">Extracted Skills ({{ latest_skills|length }}) &mdash; click any badge to search matching jobs:</p>
+                                    <div>
+                                        {% for s in latest_skills %}
+                                            <a href="{{ url_for('jobs.find_jobs', q=s) }}" class="skill-badge clickable-skill">{{ s }}</a>
+                                        {% endfor %}
+                                    </div>
+                                {% else %}
+                                    <p style="font-size: 12.5px; color: #64748b;">No skills extracted yet.</p>
+                                {% endif %}
+                            </div>
                         {% endif %}
                     </div>
-                {% endif %}
+                </div>
+
+                <div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>💡 Parser &amp; ATS Checklist</h3>
+                        </div>
+                        <ul class="tips-list">
+                            <li>✅ <strong>Use text-based PDFs or DOCX files:</strong> Scanned images or screenshots cannot be read accurately by text parsers.</li>
+                            <li>✅ <strong>List explicit skill names:</strong> Include clear headings like <em>Technical Skills</em>, <em>Projects</em>, and <em>Internships</em>.</li>
+                            <li>✅ <strong>Re-upload after major projects:</strong> Updating your resume immediately refreshes match percentages across Find Jobs and Recommended Jobs.</li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>🎯 High-Demand Skills to Consider</h3>
+                        </div>
+                        <p style="font-size: 12px; color: #475569; margin-bottom: 10px;">Adding real project proof for skills like these can strengthen your placement profile:</p>
+                        <div>
+                            {% for gap in suggested_gaps %}
+                                <span class="gap-badge">{{ gap }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
+
+    <script>
+        const fileInput = document.getElementById("resumeFileInput");
+        const dropzone = document.getElementById("resumeDropzone");
+        const previewBar = document.getElementById("filePreviewBar");
+        const previewText = document.getElementById("filePreviewText");
+        const uploadForm = document.getElementById("resumeUploadForm");
+        const submitBtn = document.getElementById("parseSubmitBtn");
+
+        function formatBytes(bytes) {
+            if (!bytes || bytes <= 0) return "0 KB";
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+            return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+        }
+
+        function updateFilePreview() {
+            const f = fileInput?.files?.[0];
+            if (!f) {
+                previewBar?.classList.remove("show");
+                return;
+            }
+            if (previewText) {
+                previewText.textContent = `📎 ${f.name} (${formatBytes(f.size)})`;
+            }
+            previewBar?.classList.add("show");
+        }
+
+        function clearSelectedFile() {
+            if (fileInput) fileInput.value = "";
+            previewBar?.classList.remove("show");
+        }
+
+        fileInput?.addEventListener("change", updateFilePreview);
+
+        ["dragenter", "dragover"].forEach(evt => {
+            dropzone?.addEventListener(evt, (e) => {
+                e.preventDefault();
+                dropzone.classList.add("dragover");
+            });
+        });
+
+        ["dragleave", "drop"].forEach(evt => {
+            dropzone?.addEventListener(evt, (e) => {
+                e.preventDefault();
+                dropzone.classList.remove("dragover");
+            });
+        });
+
+        dropzone?.addEventListener("drop", (e) => {
+            const droppedFiles = e.dataTransfer?.files;
+            if (droppedFiles && droppedFiles.length > 0 && fileInput) {
+                fileInput.files = droppedFiles;
+                updateFilePreview();
+            }
+        });
+
+        uploadForm?.addEventListener("submit", () => {
+            if (submitBtn && fileInput?.files?.length) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = "⏳ Parsing Resume...";
+            }
+        });
+    </script>
 </body>
 </html>

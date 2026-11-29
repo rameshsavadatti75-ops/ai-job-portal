@@ -1,12 +1,29 @@
 import os
+from datetime import datetime
 from werkzeug.utils import secure_filename
 from flask import Blueprint, render_template, request, redirect, url_for, session
 from config import Config
 from database import get_db_connection
 from services.resume_parser import extract_text_from_file
 from services.skill_extractor import extract_skills
+from services.job_api import fetch_jobs
+from services.matching import calculate_job_matches
 
 resume_bp = Blueprint("resume", __name__)
+
+DEFAULT_COURSE_INFO = "Alva's College Student"
+HIGH_DEMAND_SKILLS = [
+    "Python",
+    "JavaScript",
+    "SQL",
+    "MySQL",
+    "Git",
+    "HTML",
+    "CSS",
+    "REST API",
+    "Flask",
+    "PHP",
+]
 
 
 def _allowed_file(filename):
@@ -14,6 +31,34 @@ def _allowed_file(filename):
         return False
     ext = filename.rsplit(".", 1)[1].lower()
     return ext in Config.ALLOWED_EXTENSIONS
+
+
+def _format_upload_date(raw_date):
+    if not raw_date:
+        return "Recent"
+    try:
+        return datetime.fromisoformat(str(raw_date)).strftime("%d %b %Y")
+    except ValueError:
+        return str(raw_date)
+
+
+def _load_user_header_info(user_id):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute(
+            "SELECT full_name, avatar_url, course_info FROM users WHERE id = ?",
+            (user_id,)
+        )
+        row = cursor.fetchone()
+    finally:
+        cursor.close()
+        conn.close()
+
+    full_name = (row.get("full_name") if row else "") or session.get("full_name") or "Student"
+    avatar_url = (row.get("avatar_url") if row else "") or session.get("avatar_url") or ""
+    course_info = (row.get("course_info") if row else "") or session.get("course_info") or DEFAULT_COURSE_INFO
+    return full_name, avatar_url, course_info
 
 
 def _load_latest_resume(user_id):
@@ -30,6 +75,27 @@ def _load_latest_resume(user_id):
         conn.close()
 
 
+def _compute_recommended_gaps(skills_list):
+    existing_lower = {s.strip().lower() for s in skills_list if s.strip()}
+    gaps = []
+
+    try:
+        ranked = calculate_job_matches(skills_list, fetch_jobs())
+        for job in ranked[:5]:
+            for req in (job.get("skills") or []):
+                req_clean = str(req).strip()
+                if req_clean and req_clean.lower() not in existing_lower and req_clean not in gaps:
+                    gaps.append(req_clean)
+    except Exception:
+        pass
+
+    for candidate in HIGH_DEMAND_SKILLS:
+        if candidate.lower() not in existing_lower and candidate not in gaps:
+            gaps.append(candidate)
+
+    return gaps[:6]
+
+
 @resume_bp.route("/upload", methods=["GET", "POST"])
 def upload_resume():
     if "user_id" not in session:
@@ -38,6 +104,7 @@ def upload_resume():
     user_id = session["user_id"]
     error = None
     success = None
+    extracted_count = 0
 
     if request.method == "POST":
         file = request.files.get("resume_file") or request.files.get("resume")
@@ -54,10 +121,11 @@ def upload_resume():
             file.save(filepath)
 
             extracted_text = extract_text_from_file(filepath)
-            if not extracted_text.strip():
-                error = "File saved, but no readable text could be extracted. Make sure your PDF/DOCX is not a scanned image."
+            if not extracted_text or not extracted_text.strip():
+                error = "File saved, but no readable text could be extracted. Make sure your PDF or DOCX uses selectable text rather than a scanned image."
             else:
                 skills = extract_skills(extracted_text)
+                extracted_count = len(skills)
                 skills_csv = ", ".join(skills)
 
                 conn = get_db_connection()
@@ -73,19 +141,36 @@ def upload_resume():
                     conn.close()
 
                 if skills:
-                    success = f"Resume parsed! Extracted {len(skills)} skills: {skills_csv}"
+                    success = f"Resume parsed and saved! Identified {len(skills)} skills: {skills_csv}"
                 else:
-                    success = "Resume parsed and saved, but no catalog skills were detected yet. Check that your skill keywords appear in the resume text."
+                    success = "Resume parsed and saved, though no catalog skills were detected yet. Add clear skill keywords (like Python, SQL, HTML, Git) in your resume."
 
+    full_name, avatar_url, course_info = _load_user_header_info(user_id)
     latest = _load_latest_resume(user_id)
-    latest_filename = os.path.basename(latest["resume_filepath"]) if latest and latest["resume_filepath"] else None
-    latest_skills = [s.strip() for s in str(latest["parsed_skills"] or "").split(",") if s.strip()] if latest else []
+
+    latest_filename = None
+    upload_date = None
+    latest_skills = []
+
+    if latest:
+        if latest.get("resume_filepath"):
+            latest_filename = os.path.basename(str(latest["resume_filepath"]))
+        upload_date = _format_upload_date(latest.get("uploaded_at"))
+        if latest.get("parsed_skills"):
+            latest_skills = [s.strip() for s in str(latest["parsed_skills"]).split(",") if s.strip()]
+
+    suggested_gaps = _compute_recommended_gaps(latest_skills)
 
     return render_template(
         "upload_resume.html",
-        full_name=session.get("full_name", "Student"),
+        full_name=full_name,
+        avatar_url=avatar_url,
+        course_info=course_info,
         error=error,
         success=success,
+        extracted_count=extracted_count,
         latest_filename=latest_filename,
-        latest_skills=latest_skills
+        upload_date=upload_date,
+        latest_skills=latest_skills,
+        suggested_gaps=suggested_gaps
     )
