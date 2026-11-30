@@ -46,6 +46,109 @@ COMPANY_SUFFIXES = [
     "Services", "Works", "Ventures", "Consultancy", "Studio"
 ]
 
+HIGH_PACKAGE_KARNATAKA_JOBS = [
+    {
+        "stream": "MCA / MSc",
+        "title": "Software Development Engineer - Product (MCA / MSc)",
+        "company": "NammaTech Systems",
+        "location": "Bengaluru, Karnataka",
+        "job_type": "Full Time",
+        "package_lpa": "12 - 18 LPA",
+        "skills": ["Python", "SQL", "REST APIs", "Git", "Data Structures"],
+        "desc": "High-package product engineering role in Bengaluru for MCA and MSc graduates."
+    },
+    {
+        "stream": "MCA / MSc",
+        "title": "Full Stack & Cloud Engineer (MCA / MSc)",
+        "company": "Cauvery Technologies",
+        "location": "Bengaluru, Karnataka",
+        "job_type": "Full Time",
+        "package_lpa": "14 - 22 LPA",
+        "skills": ["Python", "JavaScript", "React", "SQL", "Git"],
+        "desc": "Build cloud-backed web applications in Bengaluru with competitive CTC."
+    },
+    {
+        "stream": "MCA / MSc",
+        "title": "Data & ML Engineer (MSc / MCA)",
+        "company": "Sahyadri Analytics",
+        "location": "Bengaluru, Karnataka",
+        "job_type": "Full Time",
+        "package_lpa": "11 - 16 LPA",
+        "skills": ["Python", "SQL", "Machine Learning", "Data Analysis", "Git"],
+        "desc": "Work on analytics and ML pipelines in Karnataka's tech hub."
+    },
+    {
+        "stream": "BCA / BSc",
+        "title": "Software Engineer - Tier-1 Product (BCA / BSc)",
+        "company": "Karavali Digital",
+        "location": "Bengaluru, Karnataka",
+        "job_type": "Full Time",
+        "package_lpa": "10 - 14 LPA",
+        "skills": ["Python", "JavaScript", "HTML", "CSS", "SQL", "Git"],
+        "desc": "High-CTC software role open to high-performing BCA and BSc CS/IT graduates."
+    },
+    {
+        "stream": "BCA / BSc",
+        "title": "Backend & API Systems Engineer (BCA / BSc)",
+        "company": "Coastal Cloud Labs",
+        "location": "Mangaluru, Karnataka",
+        "job_type": "Full Time",
+        "package_lpa": "10.5 - 15 LPA",
+        "skills": ["Python", "SQL", "REST APIs", "Git", "Data Structures"],
+        "desc": "Build high-reliability backend services in coastal Karnataka."
+    },
+    {
+        "stream": "BBA / MBA",
+        "title": "Associate Product & Strategy Manager (BBA / MBA)",
+        "company": "Deccan FinServ",
+        "location": "Bengaluru, Karnataka",
+        "job_type": "Full Time",
+        "package_lpa": "12 - 17 LPA",
+        "skills": ["Excel", "Communication", "Operations", "Project Coordination"],
+        "desc": "Strategic business & product coordination role in Bengaluru for BBA/MBA talent."
+    },
+    {
+        "stream": "BBA / MBA",
+        "title": "Business Growth & Revenue Lead (BBA / MBA)",
+        "company": "Vijayanagara Ventures",
+        "location": "Bengaluru, Karnataka",
+        "job_type": "Full Time",
+        "package_lpa": "10 - 15 LPA",
+        "skills": ["Communication", "CRM", "Operations", "Excel"],
+        "desc": "Drive enterprise growth and partnerships in Karnataka."
+    },
+    {
+        "stream": "BCom / MCom",
+        "title": "Senior Financial & Tax Analyst (BCom / MCom)",
+        "company": "Western Ghats FinServ",
+        "location": "Bengaluru, Karnataka",
+        "job_type": "Full Time",
+        "package_lpa": "10 - 13.5 LPA",
+        "skills": ["Accounting", "GST", "Financial Reporting", "Excel", "Tally"],
+        "desc": "Financial analysis, reporting, and compliance role in Karnataka."
+    },
+    {
+        "stream": "BSc / MSc",
+        "title": "Quantitative & Research Analyst (BSc / MSc)",
+        "company": "Malnad Analytics",
+        "location": "Bengaluru, Karnataka",
+        "job_type": "Full Time",
+        "package_lpa": "10.5 - 14.5 LPA",
+        "skills": ["Data Analysis", "Excel", "Research", "Documentation"],
+        "desc": "Data-driven research and analytical reporting role in Karnataka."
+    },
+    {
+        "stream": "BA",
+        "title": "Brand & Content Strategy Specialist (BA)",
+        "company": "Kaveri Media Group",
+        "location": "Bengaluru, Karnataka",
+        "job_type": "Full Time",
+        "package_lpa": "10 - 13 LPA",
+        "skills": ["Content Writing", "Communication", "Research", "Editing", "Social Media"],
+        "desc": "Lead brand storytelling, editorial strategy, and campaign messaging in Karnataka."
+    },
+]
+
 STREAM_BLUEPRINTS = [
     {
         "stream": "MCA / MSc",
@@ -137,7 +240,24 @@ def build_karnataka_apply_url(title, location):
 
 def _build_karnataka_catalog(total_count=210):
     jobs = []
-    idx = 0
+
+    # Add 10+ LPA Karnataka roles first
+    for idx, hp in enumerate(HIGH_PACKAGE_KARNATAKA_JOBS, start=1):
+        jobs.append({
+            "id": f"ka_{idx:03d}",
+            "title": hp["title"],
+            "company": hp["company"],
+            "location": hp["location"],
+            "job_type": hp["job_type"],
+            "package_lpa": hp["package_lpa"],
+            "skills": list(hp["skills"]),
+            "apply_url": build_karnataka_apply_url(hp["title"], hp["location"]),
+            "description": f"{hp['desc']} Eligible degrees: {hp['stream']}.",
+            "source": f"Karnataka Placement ({hp['stream']})"
+        })
+
+    # Fill remaining roles up to total_count (removing first 10 standard slots)
+    idx = 10
     while len(jobs) < total_count:
         bp = STREAM_BLUEPRINTS[idx % len(STREAM_BLUEPRINTS)]
         title = bp["titles"][(idx // len(STREAM_BLUEPRINTS)) % len(bp["titles"])]
@@ -161,6 +281,7 @@ def _build_karnataka_catalog(total_count=210):
             "source": f"Karnataka Placement ({bp['stream']})"
         })
         idx += 1
+
     return jobs
 
 
