@@ -1,3 +1,4 @@
+import urllib.parse
 import requests
 from config import Config
 from database import get_db_connection
@@ -45,9 +46,7 @@ COMPANY_SUFFIXES = [
     "Services", "Works", "Ventures", "Consultancy", "Studio"
 ]
 
-# Stream templates covering MCA, MSc, BCA, BBA, BCom, BA, BSc (UG & PG)
 STREAM_BLUEPRINTS = [
-    # MCA & MSc (PG Computing / Data / Analytics)
     {
         "stream": "MCA / MSc",
         "titles": [
@@ -61,7 +60,6 @@ STREAM_BLUEPRINTS = [
         "skills": ["Python", "SQL", "REST APIs", "Git", "Data Structures"],
         "desc": "Open to MCA and MSc (CS/IT/Data) graduates in Karnataka for application and data roles."
     },
-    # BCA & BSc CS/IT (UG Computing)
     {
         "stream": "BCA / BSc",
         "titles": [
@@ -75,7 +73,6 @@ STREAM_BLUEPRINTS = [
         "skills": ["Python", "JavaScript", "HTML", "CSS", "SQL", "Git"],
         "desc": "Designed for BCA and BSc CS/IT students and graduates across Karnataka."
     },
-    # BCom & MCom (Commerce, Accounting, Finance, Audit)
     {
         "stream": "BCom / MCom",
         "titles": [
@@ -89,7 +86,6 @@ STREAM_BLUEPRINTS = [
         "skills": ["Accounting", "Tally", "GST", "Excel", "Financial Reporting"],
         "desc": "Tailored for BCom and MCom students and graduates in Karnataka commerce and finance teams."
     },
-    # BBA & MBA (Management, Business Ops, HR, Sales)
     {
         "stream": "BBA / MBA",
         "titles": [
@@ -103,7 +99,6 @@ STREAM_BLUEPRINTS = [
         "skills": ["Excel", "Communication", "Operations", "CRM", "Project Coordination"],
         "desc": "Built for BBA and MBA students and graduates seeking business, HR, or operations roles in Karnataka."
     },
-    # BA (Arts, Content, Media, Public Relations, Administration)
     {
         "stream": "BA",
         "titles": [
@@ -117,7 +112,6 @@ STREAM_BLUEPRINTS = [
         "skills": ["Content Writing", "Communication", "Research", "Editing", "Social Media"],
         "desc": "Open to BA students and graduates across humanities, media, and communications in Karnataka."
     },
-    # BSc & MSc Science (Lab, Research, Quality, Analytics)
     {
         "stream": "BSc / MSc",
         "titles": [
@@ -132,6 +126,13 @@ STREAM_BLUEPRINTS = [
         "desc": "Tailored for BSc and MSc science students and graduates in Karnataka labs and analytics teams."
     },
 ]
+
+
+def build_karnataka_apply_url(title, location):
+    clean_title = str(title or "").split("(")[0].strip() or "Graduate Role"
+    city_part = str(location or "Karnataka").split(",")[0].split("/")[0].replace("Remote", "").strip()
+    search_query = f"{clean_title} {city_part} Karnataka".strip()
+    return "https://www.linkedin.com/jobs/search/?keywords=" + urllib.parse.quote(search_query)
 
 
 def _build_karnataka_catalog(total_count=210):
@@ -155,7 +156,7 @@ def _build_karnataka_catalog(total_count=210):
             "job_type": bp["job_type"],
             "package_lpa": bp["package_lpa"],
             "skills": list(bp["skills"]),
-            "apply_url": "#",
+            "apply_url": build_karnataka_apply_url(title, location),
             "description": f"{bp['desc']} Eligible degrees: {bp['stream']}.",
             "source": f"Karnataka Placement ({bp['stream']})"
         })
@@ -195,6 +196,8 @@ def _fetch_from_db_jobs():
             rc, _, _, _, _ = classify_region(loc_val)
             if rc != "karnataka":
                 loc_val = "Bengaluru, Karnataka"
+            raw_url = str(r.get("apply_url") or "").strip()
+            final_url = raw_url if raw_url.startswith("http") else build_karnataka_apply_url(r["title"], loc_val)
             jobs.append({
                 "id": f"campus_{r['id']}",
                 "db_id": r["id"],
@@ -204,7 +207,7 @@ def _fetch_from_db_jobs():
                 "job_type": r.get("job_type") or "Full Time",
                 "package_lpa": r.get("package_lpa") or "",
                 "skills": _normalize_skills(r.get("skills") or ""),
-                "apply_url": "#",
+                "apply_url": final_url,
                 "description": r.get("description") or "",
                 "source": "Karnataka Campus"
             })
@@ -249,15 +252,18 @@ def _fetch_from_custom_api(query="", location=""):
             rc, _, _, _, _ = classify_region(loc_val)
             if rc != "karnataka":
                 continue
+            title_val = item.get("title") or "Associate Role"
+            raw_url = str(item.get("url") or item.get("apply_url") or "").strip()
+            final_url = raw_url if raw_url.startswith("http") else build_karnataka_apply_url(title_val, loc_val)
             jobs.append({
                 "id": item.get("id", f"api_{idx}"),
-                "title": item.get("title") or "Associate Role",
+                "title": title_val,
                 "company": item.get("company") or item.get("company_name") or "Karnataka Employer",
                 "location": loc_val,
                 "job_type": item.get("job_type") or "Full Time",
                 "package_lpa": item.get("salary") or "",
                 "skills": _normalize_skills(item.get("skills") or item.get("tags") or []),
-                "apply_url": "#",
+                "apply_url": final_url,
                 "description": "",
                 "source": "Karnataka Feed"
             })
@@ -301,9 +307,10 @@ def fetch_jobs(query="", location=""):
         seen_keys.add(dedup_key)
 
         region_code, region_tier, region_label, badge_bg, badge_fg = classify_region(job_loc)
+        raw_url = str(job.get("apply_url") or "").strip()
         item = dict(job)
         item["skills"] = skills
-        item["apply_url"] = "#"
+        item["apply_url"] = raw_url if raw_url.startswith("http") else build_karnataka_apply_url(title, job_loc)
         item["region_code"] = region_code
         item["region_tier"] = region_tier
         item["region_label"] = region_label
