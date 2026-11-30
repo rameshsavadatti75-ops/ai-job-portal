@@ -5,7 +5,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, sessio
 from config import Config
 from database import get_db_connection
 from services.resume_parser import extract_text_from_file
-from services.skill_extractor import extract_skills
+from services.skill_extractor import extract_skills, analyze_resume_ai
 from services.job_api import fetch_jobs
 from services.matching import calculate_job_matches
 
@@ -20,9 +20,9 @@ HIGH_DEMAND_SKILLS = [
     "Git",
     "HTML",
     "CSS",
-    "REST API",
-    "Flask",
-    "PHP",
+    "REST APIs",
+    "Excel",
+    "Communication",
 ]
 
 
@@ -75,14 +75,14 @@ def _load_latest_resume(user_id):
         conn.close()
 
 
-def _compute_recommended_gaps(skills_list):
+def _compute_recommended_gaps(skills_list, top_jobs=None):
     existing_lower = {s.strip().lower() for s in skills_list if s.strip()}
     gaps = []
 
     try:
-        ranked = calculate_job_matches(skills_list, fetch_jobs())
-        for job in ranked[:5]:
-            for req in (job.get("skills") or []):
+        ranked = top_jobs if top_jobs is not None else calculate_job_matches(skills_list, fetch_jobs())
+        for job in ranked[:6]:
+            for req in (job.get("missing_skills") or job.get("skills") or []):
                 req_clean = str(req).strip()
                 if req_clean and req_clean.lower() not in existing_lower and req_clean not in gaps:
                     gaps.append(req_clean)
@@ -104,7 +104,7 @@ def upload_resume():
     user_id = session["user_id"]
     error = None
     success = None
-    extracted_count = 0
+    latest_text = ""
 
     if request.method == "POST":
         file = request.files.get("resume_file") or request.files.get("resume")
@@ -124,8 +124,9 @@ def upload_resume():
             if not extracted_text or not extracted_text.strip():
                 error = "File saved, but no readable text could be extracted. Make sure your PDF or DOCX uses selectable text rather than a scanned image."
             else:
+                latest_text = extracted_text
+                session["last_resume_text"] = extracted_text[:15000]
                 skills = extract_skills(extracted_text)
-                extracted_count = len(skills)
                 skills_csv = ", ".join(skills)
 
                 conn = get_db_connection()
@@ -141,9 +142,9 @@ def upload_resume():
                     conn.close()
 
                 if skills:
-                    success = f"Resume parsed and saved! Identified {len(skills)} skills: {skills_csv}"
+                    success = f"AI resume analysis complete! Detected {len(skills)} skills and updated your Karnataka job recommendations."
                 else:
-                    success = "Resume parsed and saved, though no catalog skills were detected yet. Add clear skill keywords (like Python, SQL, HTML, Git) in your resume."
+                    success = "Resume saved, but no catalog skills were detected yet. Add clear skill keywords (like Python, SQL, Excel, Tally, Git) in your resume."
 
     full_name, avatar_url, course_info = _load_user_header_info(user_id)
     latest = _load_latest_resume(user_id)
@@ -159,7 +160,15 @@ def upload_resume():
         if latest.get("parsed_skills"):
             latest_skills = [s.strip() for s in str(latest["parsed_skills"]).split(",") if s.strip()]
 
-    suggested_gaps = _compute_recommended_gaps(latest_skills)
+    if not latest_text:
+        latest_text = str(session.get("last_resume_text") or "")
+        if not latest_text and latest_skills:
+            latest_text = "Skills: " + ", ".join(latest_skills)
+
+    ai_report = analyze_resume_ai(latest_text, latest_skills) if (latest_filename or latest_text) else None
+    ranked_jobs = calculate_job_matches(latest_skills, fetch_jobs())
+    recommended_apply_jobs = ranked_jobs[:5]
+    suggested_gaps = _compute_recommended_gaps(latest_skills, ranked_jobs)
 
     return render_template(
         "upload_resume.html",
@@ -168,9 +177,10 @@ def upload_resume():
         course_info=course_info,
         error=error,
         success=success,
-        extracted_count=extracted_count,
         latest_filename=latest_filename,
         upload_date=upload_date,
         latest_skills=latest_skills,
+        ai_report=ai_report,
+        recommended_apply_jobs=recommended_apply_jobs,
         suggested_gaps=suggested_gaps
     )

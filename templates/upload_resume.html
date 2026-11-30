@@ -30,6 +30,19 @@
         .dropzone-box input[type="file"] {
             display: none;
         }
+        .choose-file-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 12px;
+            padding: 9px 16px;
+            border-radius: 10px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+            font-size: 12.5px;
+            font-weight: 700;
+        }
         .file-preview-bar {
             display: none;
             align-items: center;
@@ -45,6 +58,40 @@
         }
         .file-preview-bar.show {
             display: flex;
+        }
+        .analysis-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+            background: linear-gradient(135deg, #0d3b8e 0%, #1d63dc 100%);
+            color: #ffffff;
+            border-radius: 14px;
+            padding: 16px 20px;
+            margin-bottom: 16px;
+        }
+        .category-block {
+            margin-bottom: 12px;
+        }
+        .category-label {
+            display: block;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #475569;
+            margin-bottom: 5px;
+        }
+        .apply-rec-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 14px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            background: #f8fafc;
+            flex-wrap: wrap;
         }
         .tips-list {
             list-style: none;
@@ -145,7 +192,7 @@
             <div class="hero-banner">
                 <div>
                     <h1>📁 Upload / Update Resume</h1>
-                    <p>Upload your PDF or DOCX resume to extract technical skills, spot skill gaps, and refresh live job match scores.</p>
+                    <p>Upload your PDF or DOCX resume for AI skill extraction, ATS evaluation, and Karnataka job recommendations.</p>
                     <div class="hero-actions">
                         <a href="{{ url_for('jobs.recommended_jobs') }}" class="btn btn-primary" style="background: #ffffff; color: #061a44;">✨ View Recommended Jobs</a>
                         <a href="{{ url_for('dashboard') }}" class="btn btn-outline">📊 Back to Dashboard</a>
@@ -157,7 +204,7 @@
                 <div>
                     <div class="card">
                         <div class="card-header">
-                            <h3>📤 Select Resume File (.PDF or .DOCX)</h3>
+                            <h3>📤 Upload Resume (.PDF or .DOCX)</h3>
                             <a href="{{ url_for('profile.view_profile') }}" style="font-size: 12px; color: #2563eb; text-decoration: none; font-weight: 700;">View Profile &rarr;</a>
                         </div>
 
@@ -176,8 +223,9 @@
                         <form id="resumeUploadForm" method="POST" action="{{ url_for('resume.upload_resume') }}" enctype="multipart/form-data">
                             <label for="resumeFileInput" class="dropzone-box" id="resumeDropzone">
                                 <div style="font-size: 28px; margin-bottom: 6px;">📄</div>
-                                <div style="font-size: 14px; font-weight: 700; color: #0f172a;">Click to choose or drag &amp; drop your resume here</div>
+                                <div style="font-size: 14px; font-weight: 700; color: #0f172a;">Drag &amp; drop your resume here or click below</div>
                                 <div style="font-size: 12px; color: #64748b; margin-top: 4px;">Supported formats: <strong>.PDF</strong> and <strong>.DOCX</strong></div>
+                                <span class="choose-file-btn">📁 Upload Resume File</span>
                                 <input type="file" id="resumeFileInput" name="resume_file" accept=".pdf,.docx" required>
                             </label>
 
@@ -187,49 +235,95 @@
                             </div>
 
                             <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                                <button type="submit" id="parseSubmitBtn" class="btn btn-primary">⚡ Parse &amp; Save Resume</button>
-                                <a href="{{ url_for('jobs.find_jobs') }}" class="btn" style="background: #f1f5f9; color: #0f172a;">💼 Browse All Jobs</a>
+                                <button type="submit" id="parseSubmitBtn" class="btn btn-primary">⚡ Upload &amp; Analyze Resume</button>
+                                <a href="{{ url_for('jobs.find_jobs') }}" class="btn" style="background: #f1f5f9; color: #0f172a;">💼 Browse Karnataka Jobs</a>
                             </div>
                         </form>
+                    </div>
 
-                        {% if latest_filename %}
-                            <div style="margin-top: 22px; padding-top: 18px; border-top: 1px solid #e2e8f0;">
-                                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-                                    <h4 style="font-size: 14px; font-weight: 800; color: #0f172a;">📎 Current Saved Resume: {{ latest_filename }}</h4>
-                                    <span class="match-badge">Uploaded {{ upload_date }}</span>
+                    {% if ai_report %}
+                        <div class="card">
+                            <div class="analysis-banner">
+                                <div>
+                                    <div style="font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.5px; color: #dbeafe; font-weight: 700;">🤖 AI Resume Analysis Report</div>
+                                    <h3 style="font-size: 18px; font-weight: 800; margin-top: 2px;">{{ latest_filename or "Analyzed Resume" }}</h3>
+                                    <small style="color: #e0f2fe;">{{ ai_report.skill_count }} skills detected • {{ ai_report.word_count }} words • Updated {{ upload_date }}</small>
                                 </div>
-                                {% if latest_skills %}
-                                    <p style="font-size: 12px; color: #475569; margin-bottom: 8px;">Extracted Skills ({{ latest_skills|length }}) &mdash; click any badge to search matching jobs:</p>
-                                    <div>
-                                        {% for s in latest_skills %}
+                                <div style="background: rgba(255,255,255,0.16); padding: 10px 16px; border-radius: 12px; text-align: center;">
+                                    <div style="font-size: 22px; font-weight: 800;">{{ ai_report.ats_score }}%</div>
+                                    <div style="font-size: 11px; color: #dbeafe;">ATS Readiness</div>
+                                </div>
+                            </div>
+
+                            <h4 style="font-size: 14px; font-weight: 800; color: #0f172a; margin-bottom: 8px;">🧠 Skills You Should Highlight (Click to Search Karnataka Roles)</h4>
+                            {% if ai_report.grouped_skills %}
+                                {% for cat_name, cat_skills in ai_report.grouped_skills.items() %}
+                                    <div class="category-block">
+                                        <span class="category-label">{{ cat_name }}</span>
+                                        {% for s in cat_skills %}
                                             <a href="{{ url_for('jobs.find_jobs', q=s) }}" class="skill-badge clickable-skill">{{ s }}</a>
                                         {% endfor %}
                                     </div>
-                                {% else %}
-                                    <p style="font-size: 12.5px; color: #64748b;">No skills extracted yet.</p>
-                                {% endif %}
+                                {% endfor %}
+                            {% else %}
+                                <p style="font-size: 12.5px; color: #64748b; margin-bottom: 12px;">No catalog skills detected yet — add clear tool/skill keywords to your resume.</p>
+                            {% endif %}
+
+                            <div style="margin-top: 16px; padding-top: 14px; border-top: 1px solid #e2e8f0;">
+                                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                                    <h4 style="font-size: 14px; font-weight: 800; color: #0f172a;">💼 Karnataka Jobs You Should Apply For</h4>
+                                    <a href="{{ url_for('jobs.recommended_jobs') }}" style="font-size: 12px; color: #2563eb; font-weight: 700; text-decoration:none;">All Recommended &rarr;</a>
+                                </div>
+                                {% for job in recommended_apply_jobs %}
+                                    <div class="apply-rec-item">
+                                        <div>
+                                            <div style="font-size: 13.5px; font-weight: 700; color: #0f172a;">{{ job.title }}</div>
+                                            <div style="font-size: 12px; color: #475569;">🏢 {{ job.company }} • 📍 {{ job.location }}</div>
+                                        </div>
+                                        <div style="display:flex; align-items:center; gap:8px;">
+                                            <span class="match-badge">{{ job.match_score }}% Match</span>
+                                            <a href="{{ url_for('jobs.find_jobs', q=job.title) }}" class="btn btn-primary" style="padding: 6px 12px; font-size: 12px;">Apply / View &rarr;</a>
+                                        </div>
+                                    </div>
+                                {% endfor %}
                             </div>
-                        {% endif %}
-                    </div>
+                        </div>
+                    {% endif %}
                 </div>
 
                 <div>
+                    {% if ai_report %}
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>✨ AI Feedback &amp; Next Upgrades</h3>
+                            </div>
+                            <ul class="tips-list">
+                                {% for item in ai_report.strengths %}
+                                    <li>✅ <strong>Strength:</strong> {{ item }}</li>
+                                {% endfor %}
+                                {% for tip in ai_report.improvements %}
+                                    <li>🚀 <strong>Improve:</strong> {{ tip }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    {% endif %}
+
                     <div class="card">
                         <div class="card-header">
                             <h3>💡 Parser &amp; ATS Checklist</h3>
                         </div>
                         <ul class="tips-list">
-                            <li>✅ <strong>Use text-based PDFs or DOCX files:</strong> Scanned images or screenshots cannot be read accurately by text parsers.</li>
-                            <li>✅ <strong>List explicit skill names:</strong> Include clear headings like <em>Technical Skills</em>, <em>Projects</em>, and <em>Internships</em>.</li>
-                            <li>✅ <strong>Re-upload after major projects:</strong> Updating your resume immediately refreshes match percentages across Find Jobs and Recommended Jobs.</li>
+                            <li>✅ <strong>Use text-based PDFs or DOCX files:</strong> Scanned image resumes cannot be read accurately by text parsers.</li>
+                            <li>✅ <strong>Include degree &amp; skill keywords:</strong> Mention your stream (MCA, MSc, BCA, BBA, BCom, BA, BSc) and specific skills/tools.</li>
+                            <li>✅ <strong>Re-upload after updates:</strong> Every upload refreshes your match percentages across Karnataka job listings.</li>
                         </ul>
                     </div>
 
                     <div class="card">
                         <div class="card-header">
-                            <h3>🎯 High-Demand Skills to Consider</h3>
+                            <h3>🎯 Skills to Build for Higher Match %</h3>
                         </div>
-                        <p style="font-size: 12px; color: #475569; margin-bottom: 10px;">Adding real project proof for skills like these can strengthen your placement profile:</p>
+                        <p style="font-size: 12px; color: #475569; margin-bottom: 10px;">Adding real project proof for these skills can boost your match score on Karnataka roles:</p>
                         <div>
                             {% for gap in suggested_gaps %}
                                 <span class="gap-badge">{{ gap }}</span>
@@ -299,7 +393,7 @@
         uploadForm?.addEventListener("submit", () => {
             if (submitBtn && fileInput?.files?.length) {
                 submitBtn.disabled = true;
-                submitBtn.textContent = "⏳ Parsing Resume...";
+                submitBtn.textContent = "⏳ Analyzing Resume...";
             }
         });
     </script>
