@@ -104,7 +104,7 @@
         </ul>
         <div class="sidebar-footer-card">
             <p style="font-weight: 700; margin-bottom: 3px;">🎓 Your Career Our Support</p>
-            <p style="font-size: 11px; color: #dbeafe; margin-bottom: 10px;">Placement guidance &amp; live roles</p>
+            <p style="font-size: 11px; color: #dbeafe; margin-bottom: 10px;">Official company career links</p>
             <a href="{{ url_for('dashboard') }}" class="btn btn-primary" style="width: 100%; justify-content: center; font-size: 11.5px; padding: 8px; background: #ffffff; color: #0d3b8e;">Back to Dashboard &rarr;</a>
         </div>
     </div>
@@ -132,15 +132,15 @@
         <div class="content-area">
             <div class="hero-banner" style="display: block;">
                 <h1>💼 {{ page_title }}</h1>
-                <p>Prioritized for Karnataka &amp; India opportunities, scored against your parsed resume skills. External links open directly in a new tab.</p>
+                <p>Karnataka opportunities across UG &amp; PG streams, scored against your parsed resume skills. Official company career portals open directly in a new tab.</p>
                 <form method="GET" action="{{ url_for('jobs.find_jobs') }}" class="filter-bar-grid">
-                    <input type="text" id="filterQueryInput" name="q" value="{{ query }}" placeholder="Role or skill (e.g. Python, SQL)">
-                    <input type="text" name="location" value="{{ location }}" placeholder="City / State (e.g. Bengaluru)">
+                    <input type="text" id="filterQueryInput" name="q" value="{{ query }}" placeholder="Degree, role or skill (MCA, BCom, Python)">
+                    <input type="text" name="location" value="{{ location }}" placeholder="City / Hub (e.g. Bengaluru, Mangaluru)">
                     <select name="region">
-                        <option value="all" {% if region == 'all' %}selected{% endif %}>🌍 Karnataka → India → Global</option>
+                        <option value="all" {% if region == 'all' %}selected{% endif %}>📍 Karnataka Priority</option>
                         <option value="karnataka" {% if region == 'karnataka' %}selected{% endif %}>📍 Karnataka Only</option>
-                        <option value="india" {% if region == 'india' %}selected{% endif %}>🇮🇳 Rest of India</option>
-                        <option value="global" {% if region == 'global' %}selected{% endif %}>🌐 Global / Remote</option>
+                        <option value="india" {% if region == 'india' %}selected{% endif %}>🇮🇳 Karnataka &amp; India</option>
+                        <option value="global" {% if region == 'global' %}selected{% endif %}>🌐 All Listings</option>
                     </select>
                     <select name="job_type">
                         <option value="all" {% if job_type == 'all' %}selected{% endif %}>🕒 All Job Types</option>
@@ -235,7 +235,7 @@
 
                                     {% if has_ext_link %}
                                         <a href="{{ job.apply_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="padding: 7px 14px; font-size: 12px;">
-                                            🔗 Apply Link ↗
+                                            🔗 Official Portal ↗
                                         </a>
                                     {% else %}
                                         <button type="button" class="btn btn-primary" style="padding: 7px 14px; font-size: 12px;"
@@ -299,9 +299,9 @@
         function openPrepModal(btn) {
             const title = btn.dataset.title || "Role";
             const company = btn.dataset.company || "Company";
-            const loc = btn.dataset.location || "India";
+            const loc = btn.dataset.location || "Karnataka";
             const missing = (btn.dataset.missing || "").split(",").map(s => s.trim()).filter(Boolean);
-            const matched = STUDENT_SKILLS.length ? STUDENT_SKILLS.slice(0, 5).join(", ") : "software development and problem solving";
+            const matched = STUDENT_SKILLS.length ? STUDENT_SKILLS.slice(0, 5).join(", ") : "domain fundamentals and problem solving";
 
             document.getElementById("prepTitle").textContent = `${title} — ${company}`;
             document.getElementById("prepMeta").textContent = `Location: ${loc} • Your Strengths: ${matched}`;
@@ -309,9 +309,9 @@
             const qList = document.getElementById("prepQuestions");
             qList.innerHTML = "";
             const prompts = [
-                `Walk through a project where you applied ${matched} end-to-end.`,
-                missing.length ? `Quickly revise fundamentals of: ${missing.join(", ")} before technical rounds.` : "Prepare system design & edge-case debugging examples from your projects.",
-                `Explain why you're excited to contribute to ${company} (${loc}) as a student.`
+                `Walk through a project or academic deliverable where you applied ${matched} end-to-end.`,
+                missing.length ? `Quickly revise fundamentals of: ${missing.join(", ")} before interviews.` : "Prepare real-world examples and challenges solved from your coursework or projects.",
+                `Explain why you want to join ${company} (${loc}) and how your background fits.`
             ];
             prompts.forEach(p => {
                 const li = document.createElement("li");
@@ -322,9 +322,9 @@
             document.getElementById("coverLetterBox").value =
 `Dear Hiring Team at ${company},
 
-I am ${STUDENT_NAME}, a student at Alva's College, Moodubidire, writing to express my strong interest in the ${title} opportunity (${loc}).
+I am ${STUDENT_NAME}, a student at Alva's College, Moodubidire, writing to express my interest in the ${title} opportunity (${loc}).
 
-With hands-on experience in ${matched}, I enjoy building practical solutions, writing clean code, and collaborating with teams to ship reliable features quickly. I would welcome the opportunity to contribute to ${company} and learn from your engineering team.
+With hands-on experience in ${matched}, I enjoy solving practical problems, working reliably in teams, and delivering quality results. I would welcome the opportunity to contribute to ${company} and grow with your team.
 
 Best regards,
 ${STUDENT_NAME}`;

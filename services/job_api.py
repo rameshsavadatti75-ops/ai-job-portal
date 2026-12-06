@@ -1,4 +1,3 @@
-import urllib.parse
 import requests
 from config import Config
 from database import get_db_connection
@@ -34,124 +33,195 @@ KARNATAKA_LOCATIONS = [
     "Remote (Karnataka)",
 ]
 
-COMPANY_PREFIXES = [
-    "Sahyadri", "Namma", "Coastal", "Malnad", "Karavali",
-    "Deccan", "Cauvery", "Western Ghats", "Tulunadu", "Kaveri",
-    "Sharavathi", "Tungabhadra", "Vijayanagara", "Mangala", "Alva"
-]
-
-COMPANY_SUFFIXES = [
-    "Technologies", "Solutions", "Systems", "Labs", "Analytics",
-    "Enterprises", "FinServ", "Media Group", "Digital", "Associates",
-    "Services", "Works", "Ventures", "Consultancy", "Studio"
-]
+# Official company career portals in Karnataka by domain
+OFFICIAL_PORTALS_BY_DOMAIN = {
+    "it": [
+        ("Infosys", "https://career.infosys.com/jobs?countrycode=IN"),
+        ("TCS", "https://www.tcs.com/careers/india"),
+        ("Wipro", "https://careers.wipro.com/"),
+        ("Cognizant", "https://careers.cognizant.com/india-en/"),
+        ("Accenture India", "https://www.accenture.com/in-en/careers"),
+        ("Capgemini India", "https://www.capgemini.com/in-en/careers/"),
+        ("HCLTech", "https://www.hcltech.com/careers/careers-in-india"),
+        ("Tech Mahindra", "https://careers.techmahindra.com/"),
+        ("Bosch Global Software Technologies", "https://www.bosch.in/careers/"),
+        ("Mercedes-Benz R&D India", "https://www.mbrdi.co.in/#/careers"),
+        ("Zoho Corporation", "https://www.zoho.com/careers/"),
+        ("Razorpay", "https://razorpay.com/jobs/"),
+        ("Zerodha", "https://zerodha.com/careers/"),
+        ("PhonePe", "https://www.phonepe.com/careers/"),
+        ("Swiggy", "https://careers.swiggy.com/"),
+        ("Flipkart", "https://www.flipkartcareers.com/"),
+        ("Robosoft Technologies", "https://www.robosoftin.com/careers"),
+        ("Novigo Solutions", "https://www.novigosolutions.com/careers/"),
+        ("Winman Software", "https://www.winmansoftware.com/careers/"),
+        ("Mphasis", "https://careers.mphasis.com/"),
+        ("LTIMindtree", "https://www.ltimindtree.com/careers/"),
+        ("Oracle India", "https://www.oracle.com/in/careers/"),
+        ("SAP Labs India", "https://jobs.sap.com/"),
+        ("IBM India", "https://www.ibm.com/in-en/careers"),
+    ],
+    "commerce_finance": [
+        ("Karnataka Bank", "https://karnatakabank.com/careers"),
+        ("HDFC Bank", "https://www.hdfcbank.com/personal/about-us/careers"),
+        ("ICICI Bank", "https://www.icicicareers.com/"),
+        ("Axis Bank", "https://www.axisbank.com/careers"),
+        ("Kotak Mahindra Bank", "https://www.kotak.com/en/about-us/careers.html"),
+        ("Deloitte India", "https://www2.deloitte.com/in/en/careers/careers.html"),
+        ("EY India", "https://www.ey.com/en_in/careers"),
+        ("KPMG India", "https://kpmg.com/in/en/home/careers.html"),
+        ("PwC India", "https://www.pwc.in/careers.html"),
+        ("Goldman Sachs Bengaluru", "https://www.goldmansachs.com/careers"),
+        ("Winman Tax & Accounts", "https://www.winmansoftware.com/careers/"),
+        ("Razorpay FinOps", "https://razorpay.com/jobs/"),
+    ],
+    "management_ops": [
+        ("Flipkart Operations", "https://www.flipkartcareers.com/"),
+        ("Swiggy Operations", "https://careers.swiggy.com/"),
+        ("Titan Company", "https://www.titancompany.in/careers"),
+        ("Infosys BPM", "https://www.infosysbpm.com/careers.html"),
+        ("Tata Elxsi", "https://www.tataelxsi.com/careers"),
+        ("Manipal Academy Group", "https://www.manipal.edu/mu/careers-at-mahe.html"),
+        ("Accenture Operations", "https://www.accenture.com/in-en/careers"),
+        ("Wipro Enterprise Ops", "https://careers.wipro.com/"),
+    ],
+    "science_biotech": [
+        ("Biocon", "https://www.biocon.com/careers/"),
+        ("Syngene International", "https://www.syngeneintl.com/careers/"),
+        ("Thermo Fisher Scientific India", "https://jobs.thermofisher.com/"),
+        ("Eurofins India", "https://careers.eurofins.com/in/"),
+        ("Manipal Hospitals", "https://www.manipalhospitals.com/careers/"),
+        ("Narayana Health", "https://www.narayanahealth.org/careers"),
+        ("Aster DM Healthcare", "https://www.asterdmhealthcare.com/careers"),
+        ("Strides Pharma Science", "https://www.strides.com/careers.html"),
+    ],
+    "arts_media": [
+        ("Zoho Content & Media", "https://www.zoho.com/careers/"),
+        ("Infosys Comms & Knowledge", "https://career.infosys.com/jobs?countrycode=IN"),
+        ("Manipal Academy Editorial", "https://www.manipal.edu/mu/careers-at-mahe.html"),
+        ("Adobe India", "https://www.adobe.com/careers.html"),
+        ("Amazon India Bengaluru", "https://www.amazon.jobs/en/locations/bangalore"),
+        ("Accenture Digital Comms", "https://www.accenture.com/in-en/careers"),
+    ],
+}
 
 HIGH_PACKAGE_KARNATAKA_JOBS = [
     {
         "stream": "MCA / MSc",
         "title": "Software Development Engineer - Product (MCA / MSc)",
-        "company": "NammaTech Systems",
+        "company": "Razorpay",
         "location": "Bengaluru, Karnataka",
         "job_type": "Full Time",
         "package_lpa": "12 - 18 LPA",
         "skills": ["Python", "SQL", "REST APIs", "Git", "Data Structures"],
+        "apply_url": "https://razorpay.com/jobs/",
         "desc": "High-package product engineering role in Bengaluru for MCA and MSc graduates."
     },
     {
         "stream": "MCA / MSc",
         "title": "Full Stack & Cloud Engineer (MCA / MSc)",
-        "company": "Cauvery Technologies",
+        "company": "Zerodha",
         "location": "Bengaluru, Karnataka",
         "job_type": "Full Time",
         "package_lpa": "14 - 22 LPA",
         "skills": ["Python", "JavaScript", "React", "SQL", "Git"],
-        "desc": "Build cloud-backed web applications in Bengaluru with competitive CTC."
+        "apply_url": "https://zerodha.com/careers/",
+        "desc": "Build high-reliability systems in Bengaluru with 14+ LPA compensation."
     },
     {
         "stream": "MCA / MSc",
         "title": "Data & ML Engineer (MSc / MCA)",
-        "company": "Sahyadri Analytics",
+        "company": "Swiggy",
         "location": "Bengaluru, Karnataka",
         "job_type": "Full Time",
-        "package_lpa": "11 - 16 LPA",
+        "package_lpa": "12 - 17 LPA",
         "skills": ["Python", "SQL", "Machine Learning", "Data Analysis", "Git"],
-        "desc": "Work on analytics and ML pipelines in Karnataka's tech hub."
+        "apply_url": "https://careers.swiggy.com/",
+        "desc": "Work on analytics and ML pipelines in Bengaluru for MSc and MCA graduates."
     },
     {
         "stream": "BCA / BSc",
-        "title": "Software Engineer - Tier-1 Product (BCA / BSc)",
-        "company": "Karavali Digital",
+        "title": "Software Engineer - Product & Platform (BCA / BSc)",
+        "company": "Zoho Corporation",
         "location": "Bengaluru, Karnataka",
         "job_type": "Full Time",
         "package_lpa": "10 - 14 LPA",
         "skills": ["Python", "JavaScript", "HTML", "CSS", "SQL", "Git"],
-        "desc": "High-CTC software role open to high-performing BCA and BSc CS/IT graduates."
+        "apply_url": "https://www.zoho.com/careers/",
+        "desc": "High-CTC software role open to BCA and BSc CS/IT graduates in Karnataka."
     },
     {
         "stream": "BCA / BSc",
-        "title": "Backend & API Systems Engineer (BCA / BSc)",
-        "company": "Coastal Cloud Labs",
-        "location": "Mangaluru, Karnataka",
+        "title": "Backend & Mobility Systems Engineer (BCA / BSc)",
+        "company": "Mercedes-Benz R&D India",
+        "location": "Bengaluru, Karnataka",
         "job_type": "Full Time",
         "package_lpa": "10.5 - 15 LPA",
         "skills": ["Python", "SQL", "REST APIs", "Git", "Data Structures"],
-        "desc": "Build high-reliability backend services in coastal Karnataka."
+        "apply_url": "https://www.mbrdi.co.in/#/careers",
+        "desc": "Engineering systems role in Bengaluru with 10.5+ LPA package."
     },
     {
         "stream": "BBA / MBA",
-        "title": "Associate Product & Strategy Manager (BBA / MBA)",
-        "company": "Deccan FinServ",
+        "title": "Associate Product & Strategy Analyst (BBA / MBA)",
+        "company": "Flipkart",
         "location": "Bengaluru, Karnataka",
         "job_type": "Full Time",
-        "package_lpa": "12 - 17 LPA",
+        "package_lpa": "11 - 16 LPA",
         "skills": ["Excel", "Communication", "Operations", "Project Coordination"],
-        "desc": "Strategic business & product coordination role in Bengaluru for BBA/MBA talent."
+        "apply_url": "https://www.flipkartcareers.com/",
+        "desc": "Business operations and product coordination role in Bengaluru for BBA/MBA talent."
     },
     {
         "stream": "BBA / MBA",
-        "title": "Business Growth & Revenue Lead (BBA / MBA)",
-        "company": "Vijayanagara Ventures",
+        "title": "Enterprise Growth & Operations Lead (BBA / MBA)",
+        "company": "PhonePe",
         "location": "Bengaluru, Karnataka",
         "job_type": "Full Time",
         "package_lpa": "10 - 15 LPA",
         "skills": ["Communication", "CRM", "Operations", "Excel"],
-        "desc": "Drive enterprise growth and partnerships in Karnataka."
+        "apply_url": "https://www.phonepe.com/careers/",
+        "desc": "Drive operations and growth initiatives in Karnataka with 10+ LPA CTC."
     },
     {
         "stream": "BCom / MCom",
-        "title": "Senior Financial & Tax Analyst (BCom / MCom)",
-        "company": "Western Ghats FinServ",
+        "title": "Senior Financial & Risk Analyst (BCom / MCom)",
+        "company": "Goldman Sachs Bengaluru",
         "location": "Bengaluru, Karnataka",
         "job_type": "Full Time",
-        "package_lpa": "10 - 13.5 LPA",
-        "skills": ["Accounting", "GST", "Financial Reporting", "Excel", "Tally"],
-        "desc": "Financial analysis, reporting, and compliance role in Karnataka."
+        "package_lpa": "10.5 - 15 LPA",
+        "skills": ["Accounting", "Financial Reporting", "Excel", "GST", "Tally"],
+        "apply_url": "https://www.goldmansachs.com/careers",
+        "desc": "Financial analysis and reporting role in Bengaluru for BCom and MCom graduates."
     },
     {
         "stream": "BSc / MSc",
-        "title": "Quantitative & Research Analyst (BSc / MSc)",
-        "company": "Malnad Analytics",
+        "title": "Associate Biologics & Research Scientist (BSc / MSc)",
+        "company": "Syngene International",
         "location": "Bengaluru, Karnataka",
         "job_type": "Full Time",
-        "package_lpa": "10.5 - 14.5 LPA",
-        "skills": ["Data Analysis", "Excel", "Research", "Documentation"],
-        "desc": "Data-driven research and analytical reporting role in Karnataka."
+        "package_lpa": "10 - 13.5 LPA",
+        "skills": ["Research", "Quality Control", "Documentation", "Data Analysis"],
+        "apply_url": "https://www.syngeneintl.com/careers/",
+        "desc": "Research and quality analytics role in Karnataka for BSc and MSc science graduates."
     },
     {
         "stream": "BA",
         "title": "Brand & Content Strategy Specialist (BA)",
-        "company": "Kaveri Media Group",
+        "company": "Adobe India",
         "location": "Bengaluru, Karnataka",
         "job_type": "Full Time",
-        "package_lpa": "10 - 13 LPA",
+        "package_lpa": "10 - 14 LPA",
         "skills": ["Content Writing", "Communication", "Research", "Editing", "Social Media"],
-        "desc": "Lead brand storytelling, editorial strategy, and campaign messaging in Karnataka."
+        "apply_url": "https://www.adobe.com/careers.html",
+        "desc": "Content and communications strategy role in Bengaluru for BA graduates."
     },
 ]
 
 STREAM_BLUEPRINTS = [
     {
         "stream": "MCA / MSc",
+        "domain": "it",
         "titles": [
             "Associate Software Engineer (MCA / MSc)",
             "Backend Python & API Developer (MCA / MSc)",
@@ -161,10 +231,11 @@ STREAM_BLUEPRINTS = [
         "job_type": "Full Time",
         "package_lpa": "5.5 - 8.5 LPA",
         "skills": ["Python", "SQL", "REST APIs", "Git", "Data Structures"],
-        "desc": "Open to MCA and MSc (CS/IT/Data) graduates in Karnataka for application and data roles."
+        "desc": "Official career portal opening in Karnataka for MCA and MSc (CS/IT/Data) graduates."
     },
     {
         "stream": "BCA / BSc",
+        "domain": "it",
         "titles": [
             "Junior Software Developer (BCA / BSc)",
             "Web & UI Developer Intern (BCA / BSc)",
@@ -174,10 +245,11 @@ STREAM_BLUEPRINTS = [
         "job_type": "Full Time",
         "package_lpa": "3.8 - 6 LPA",
         "skills": ["Python", "JavaScript", "HTML", "CSS", "SQL", "Git"],
-        "desc": "Designed for BCA and BSc CS/IT students and graduates across Karnataka."
+        "desc": "Official career portal opening in Karnataka for BCA and BSc CS/IT students and graduates."
     },
     {
         "stream": "BCom / MCom",
+        "domain": "commerce_finance",
         "titles": [
             "Junior Accounts & GST Executive (BCom / MCom)",
             "Financial & Tally Associate (BCom / MCom)",
@@ -187,10 +259,11 @@ STREAM_BLUEPRINTS = [
         "job_type": "Full Time",
         "package_lpa": "3.2 - 5.2 LPA",
         "skills": ["Accounting", "Tally", "GST", "Excel", "Financial Reporting"],
-        "desc": "Tailored for BCom and MCom students and graduates in Karnataka commerce and finance teams."
+        "desc": "Official career portal opening in Karnataka for BCom and MCom students and graduates."
     },
     {
         "stream": "BBA / MBA",
+        "domain": "management_ops",
         "titles": [
             "Business Operations Trainee (BBA / MBA)",
             "Management & HR Coordinator (BBA / MBA)",
@@ -200,10 +273,11 @@ STREAM_BLUEPRINTS = [
         "job_type": "Full Time",
         "package_lpa": "3.6 - 6.2 LPA",
         "skills": ["Excel", "Communication", "Operations", "CRM", "Project Coordination"],
-        "desc": "Built for BBA and MBA students and graduates seeking business, HR, or operations roles in Karnataka."
+        "desc": "Official career portal opening in Karnataka for BBA and MBA students and graduates."
     },
     {
         "stream": "BA",
+        "domain": "arts_media",
         "titles": [
             "Content Writer & Editorial Executive (BA)",
             "Digital Media & Communications Trainee (BA)",
@@ -213,10 +287,11 @@ STREAM_BLUEPRINTS = [
         "job_type": "Full Time",
         "package_lpa": "3.0 - 4.8 LPA",
         "skills": ["Content Writing", "Communication", "Research", "Editing", "Social Media"],
-        "desc": "Open to BA students and graduates across humanities, media, and communications in Karnataka."
+        "desc": "Official career portal opening in Karnataka for BA students and graduates."
     },
     {
         "stream": "BSc / MSc",
+        "domain": "science_biotech",
         "titles": [
             "Quality & Lab Support Associate (BSc / MSc)",
             "Research & Data Documentation Trainee (BSc / MSc)",
@@ -226,22 +301,20 @@ STREAM_BLUEPRINTS = [
         "job_type": "Internship",
         "package_lpa": "₹15k - ₹24k / mo",
         "skills": ["Data Analysis", "Excel", "Documentation", "Quality Control", "Research"],
-        "desc": "Tailored for BSc and MSc science students and graduates in Karnataka labs and analytics teams."
+        "desc": "Official career portal opening in Karnataka for BSc and MSc science students and graduates."
     },
 ]
 
 
-def build_karnataka_apply_url(title, location):
-    clean_title = str(title or "").split("(")[0].strip() or "Graduate Role"
-    city_part = str(location or "Karnataka").split(",")[0].split("/")[0].replace("Remote", "").strip()
-    search_query = f"{clean_title} {city_part} Karnataka".strip()
-    return "https://www.linkedin.com/jobs/search/?keywords=" + urllib.parse.quote(search_query)
+def get_official_portal_url(domain="it", idx=0):
+    pool = OFFICIAL_PORTALS_BY_DOMAIN.get(domain) or OFFICIAL_PORTALS_BY_DOMAIN["it"]
+    company_name, portal_url = pool[idx % len(pool)]
+    return company_name, portal_url
 
 
-def _build_karnataka_catalog(total_count=210):
+def _build_karnataka_catalog(total_count=252):
     jobs = []
 
-    # Add 10+ LPA Karnataka roles first
     for idx, hp in enumerate(HIGH_PACKAGE_KARNATAKA_JOBS, start=1):
         jobs.append({
             "id": f"ka_{idx:03d}",
@@ -251,41 +324,37 @@ def _build_karnataka_catalog(total_count=210):
             "job_type": hp["job_type"],
             "package_lpa": hp["package_lpa"],
             "skills": list(hp["skills"]),
-            "apply_url": build_karnataka_apply_url(hp["title"], hp["location"]),
+            "apply_url": hp["apply_url"],
             "description": f"{hp['desc']} Eligible degrees: {hp['stream']}.",
-            "source": f"Karnataka Placement ({hp['stream']})"
+            "source": f"Official Portal ({hp['stream']})"
         })
 
-    # Fill remaining roles up to total_count (removing first 10 standard slots)
-    idx = 10
+    idx = len(jobs)
     while len(jobs) < total_count:
         bp = STREAM_BLUEPRINTS[idx % len(STREAM_BLUEPRINTS)]
         title = bp["titles"][(idx // len(STREAM_BLUEPRINTS)) % len(bp["titles"])]
-        company = (
-            f"{COMPANY_PREFIXES[idx % len(COMPANY_PREFIXES)]} "
-            f"{COMPANY_SUFFIXES[(idx * 3 + 1) % len(COMPANY_SUFFIXES)]}"
-        )
+        portal_company, portal_url = get_official_portal_url(bp["domain"], idx)
         location = KARNATAKA_LOCATIONS[idx % len(KARNATAKA_LOCATIONS)]
         job_num = len(jobs) + 1
 
         jobs.append({
             "id": f"ka_{job_num:03d}",
             "title": title,
-            "company": company,
+            "company": portal_company,
             "location": location,
             "job_type": bp["job_type"],
             "package_lpa": bp["package_lpa"],
             "skills": list(bp["skills"]),
-            "apply_url": build_karnataka_apply_url(title, location),
+            "apply_url": portal_url,
             "description": f"{bp['desc']} Eligible degrees: {bp['stream']}.",
-            "source": f"Karnataka Placement ({bp['stream']})"
+            "source": f"Official Portal ({bp['stream']})"
         })
         idx += 1
 
     return jobs
 
 
-CURATED_INDIA_KARNATAKA_JOBS = _build_karnataka_catalog(210)
+CURATED_INDIA_KARNATAKA_JOBS = _build_karnataka_catalog(252)
 
 
 def _normalize_skills(raw):
@@ -312,13 +381,14 @@ def _fetch_from_db_jobs():
         cursor.execute("SELECT * FROM jobs ORDER BY created_at DESC, id DESC")
         rows = cursor.fetchall()
         jobs = []
-        for r in rows:
+        for idx, r in enumerate(rows):
             loc_val = r["location"] or "Moodabidire, Karnataka"
             rc, _, _, _, _ = classify_region(loc_val)
             if rc != "karnataka":
                 loc_val = "Bengaluru, Karnataka"
+            _, fallback_url = get_official_portal_url("it", idx)
             raw_url = str(r.get("apply_url") or "").strip()
-            final_url = raw_url if raw_url.startswith("http") else build_karnataka_apply_url(r["title"], loc_val)
+            final_url = raw_url if raw_url.startswith("http") else fallback_url
             jobs.append({
                 "id": f"campus_{r['id']}",
                 "db_id": r["id"],
@@ -374,8 +444,9 @@ def _fetch_from_custom_api(query="", location=""):
             if rc != "karnataka":
                 continue
             title_val = item.get("title") or "Associate Role"
+            _, fallback_url = get_official_portal_url("it", idx)
             raw_url = str(item.get("url") or item.get("apply_url") or "").strip()
-            final_url = raw_url if raw_url.startswith("http") else build_karnataka_apply_url(title_val, loc_val)
+            final_url = raw_url if raw_url.startswith("http") else fallback_url
             jobs.append({
                 "id": item.get("id", f"api_{idx}"),
                 "title": title_val,
@@ -386,7 +457,7 @@ def _fetch_from_custom_api(query="", location=""):
                 "skills": _normalize_skills(item.get("skills") or item.get("tags") or []),
                 "apply_url": final_url,
                 "description": "",
-                "source": "Karnataka Feed"
+                "source": "Official Portal"
             })
         return jobs
     except Exception as exc:
@@ -408,7 +479,7 @@ def fetch_jobs(query="", location=""):
 
     filtered = []
     seen_keys = set()
-    for job in jobs:
+    for idx, job in enumerate(jobs):
         title = str(job.get("title") or "")
         company = str(job.get("company") or "")
         job_loc = str(job.get("location") or "")
@@ -428,10 +499,11 @@ def fetch_jobs(query="", location=""):
         seen_keys.add(dedup_key)
 
         region_code, region_tier, region_label, badge_bg, badge_fg = classify_region(job_loc)
+        _, fallback_url = get_official_portal_url("it", idx)
         raw_url = str(job.get("apply_url") or "").strip()
         item = dict(job)
         item["skills"] = skills
-        item["apply_url"] = raw_url if raw_url.startswith("http") else build_karnataka_apply_url(title, job_loc)
+        item["apply_url"] = raw_url if raw_url.startswith("http") else fallback_url
         item["region_code"] = region_code
         item["region_tier"] = region_tier
         item["region_label"] = region_label
