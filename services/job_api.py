@@ -33,19 +33,19 @@ KARNATAKA_LOCATIONS = [
     "Remote (Karnataka)",
 ]
 
-# Official company career portals in Karnataka by domain
+# Stable, top-level official company career portals in Karnataka by domain
 OFFICIAL_PORTALS_BY_DOMAIN = {
     "it": [
-        ("Infosys", "https://career.infosys.com/jobs?countrycode=IN"),
-        ("TCS", "https://www.tcs.com/careers/india"),
+        ("Infosys", "https://www.infosys.com/careers/"),
+        ("TCS", "https://www.tcs.com/careers"),
         ("Wipro", "https://careers.wipro.com/"),
-        ("Cognizant", "https://careers.cognizant.com/india-en/"),
+        ("Cognizant", "https://careers.cognizant.com/"),
         ("Accenture India", "https://www.accenture.com/in-en/careers"),
         ("Capgemini India", "https://www.capgemini.com/in-en/careers/"),
-        ("HCLTech", "https://www.hcltech.com/careers/careers-in-india"),
+        ("HCLTech", "https://www.hcltech.com/careers"),
         ("Tech Mahindra", "https://careers.techmahindra.com/"),
         ("Bosch Global Software Technologies", "https://www.bosch.in/careers/"),
-        ("Mercedes-Benz R&D India", "https://www.mbrdi.co.in/#/careers"),
+        ("Mercedes-Benz R&D India", "https://www.mbrdi.co.in/"),
         ("Zoho Corporation", "https://www.zoho.com/careers/"),
         ("Razorpay", "https://razorpay.com/jobs/"),
         ("Zerodha", "https://zerodha.com/careers/"),
@@ -81,7 +81,7 @@ OFFICIAL_PORTALS_BY_DOMAIN = {
         ("Titan Company", "https://www.titancompany.in/careers"),
         ("Infosys BPM", "https://www.infosysbpm.com/careers.html"),
         ("Tata Elxsi", "https://www.tataelxsi.com/careers"),
-        ("Manipal Academy Group", "https://www.manipal.edu/mu/careers-at-mahe.html"),
+        ("Manipal Academy Group", "https://www.manipal.edu/"),
         ("Accenture Operations", "https://www.accenture.com/in-en/careers"),
         ("Wipro Enterprise Ops", "https://careers.wipro.com/"),
     ],
@@ -89,7 +89,7 @@ OFFICIAL_PORTALS_BY_DOMAIN = {
         ("Biocon", "https://www.biocon.com/careers/"),
         ("Syngene International", "https://www.syngeneintl.com/careers/"),
         ("Thermo Fisher Scientific India", "https://jobs.thermofisher.com/"),
-        ("Eurofins India", "https://careers.eurofins.com/in/"),
+        ("Eurofins India", "https://careers.eurofins.com/"),
         ("Manipal Hospitals", "https://www.manipalhospitals.com/careers/"),
         ("Narayana Health", "https://www.narayanahealth.org/careers"),
         ("Aster DM Healthcare", "https://www.asterdmhealthcare.com/careers"),
@@ -97,10 +97,10 @@ OFFICIAL_PORTALS_BY_DOMAIN = {
     ],
     "arts_media": [
         ("Zoho Content & Media", "https://www.zoho.com/careers/"),
-        ("Infosys Comms & Knowledge", "https://career.infosys.com/jobs?countrycode=IN"),
-        ("Manipal Academy Editorial", "https://www.manipal.edu/mu/careers-at-mahe.html"),
+        ("Infosys Comms & Knowledge", "https://www.infosys.com/careers/"),
+        ("Manipal Academy Editorial", "https://www.manipal.edu/"),
         ("Adobe India", "https://www.adobe.com/careers.html"),
-        ("Amazon India Bengaluru", "https://www.amazon.jobs/en/locations/bangalore"),
+        ("Amazon India Jobs", "https://www.amazon.jobs/"),
         ("Accenture Digital Comms", "https://www.accenture.com/in-en/careers"),
     ],
 }
@@ -158,7 +158,7 @@ HIGH_PACKAGE_KARNATAKA_JOBS = [
         "job_type": "Full Time",
         "package_lpa": "10.5 - 15 LPA",
         "skills": ["Python", "SQL", "REST APIs", "Git", "Data Structures"],
-        "apply_url": "https://www.mbrdi.co.in/#/careers",
+        "apply_url": "https://www.mbrdi.co.in/",
         "desc": "Engineering systems role in Bengaluru with 10.5+ LPA package."
     },
     {
